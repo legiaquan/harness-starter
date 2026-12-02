@@ -1,0 +1,24 @@
+// .devcontainer/devcontainer.json — an isolated sandbox for the agent.
+// The agent runs in a container: if it breaks something, your real machine is unaffected.
+// This file is JSONC (comments allowed). Open it with VS Code "Reopen in Container" or `devcontainer up`.
+{
+  "name": "ai-chatbot",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    // Node to run Claude Code and MCP servers written in JS
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "postCreateCommand": "pip install -r requirements.txt && npm install -g @anthropic-ai/claude-code",
+  "remoteEnv": {
+    // LiteLLM runs on the host (docker compose); the container reaches it via host.docker.internal
+    "LITELLM_BASE_URL": "http://host.docker.internal:4000"
+  },
+  // Don't mount your home directory, ~/.ssh or ~/.aws into the container: the agent doesn't need them.
+  "mounts": [],
+  "runArgs": ["--cap-drop=ALL", "--security-opt=no-new-privileges"],
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff", "anthropic.claude-code"]
+    }
+  }
+}

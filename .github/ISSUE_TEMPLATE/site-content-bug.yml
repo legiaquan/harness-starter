@@ -1,0 +1,26 @@
+name: Bug in site content
+description: Something on the handbook site (harness-engineering.camguide.app) is wrong, unclear or broken.
+title: "[site] "
+labels: [site-content]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Page URL
+      description: Filled in for you when you use the "Report an error on this page" link on the site.
+      placeholder: https://harness-engineering.camguide.app/03-ratchet/
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What is wrong, and what should it say instead?
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: Incorrect content
+      description: Quote the sentence, code or diagram label from the page.
+      render: markdown

@@ -1,0 +1,44 @@
+# .github/workflows/ci.yml — the last safety net. Local hooks can be switched off; CI can't.
+# Runs exactly scripts/verify.sh (the same definition of "done" as the Stop hook), plus harness checks.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install ruff mypy pytest pyyaml
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      # The harness is code too: with broken JSON or a hook syntax error the agent loses its safety net and nobody notices.
+      - name: Check the harness
+        run: |
+          jq empty .claude/settings.json .mcp.json
+          shellcheck .claude/hooks/*.sh scripts/*.sh
+
+      - name: Definition of Done
+        run: scripts/verify.sh
+        env:
+          # Evals in CI call the model through LiteLLM; the key lives in GitHub Secrets, never in the repo.
+          LITELLM_BASE_URL: ${{ vars.LITELLM_BASE_URL }}
+          LITELLM_API_KEY: ${{ secrets.LITELLM_API_KEY }}

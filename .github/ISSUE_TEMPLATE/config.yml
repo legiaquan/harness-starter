@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question about using the templates
+    url: https://github.com/legiaquan/harness-starter/discussions/categories/q-a
+    about: Ask in Discussions (Q&A) so the answer helps the next person too.
+  - name: Idea or general discussion
+    url: https://github.com/legiaquan/harness-starter/discussions/categories/ideas
+    about: Not sure it is a bug? Start a discussion first.
+  - name: Read the handbook
+    url: https://harness-engineering.camguide.app/
+    about: Every file in this repo is explained, with lessons, on the handbook site.

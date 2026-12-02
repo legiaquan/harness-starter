@@ -1,0 +1,306 @@
+{
+	"source": "https://harness-engineering.camguide.app",
+	"verified": "2026-12-02",
+	"files": [
+		{
+			"path": "CLAUDE.md",
+			"part": 1,
+			"level": "beginner",
+			"when": {
+				"en": "Day one: every repo that uses Claude Code. Replace the commands and surprises with your project's own.",
+				"vi": "Ngày đầu tiên: mọi repo dùng Claude Code. Thay lệnh và điểm bất ngờ bằng của dự án bạn."
+			}
+		},
+		{
+			"path": "AGENTS.md",
+			"part": 2,
+			"level": "beginner",
+			"when": {
+				"en": "Day one, especially when the team uses several agents (Claude, Codex, Cursor).",
+				"vi": "Ngày đầu tiên, nhất là khi team dùng nhiều agent (Claude, Codex, Cursor)."
+			}
+		},
+		{
+			"path": "variants/settings/minimal/settings.json",
+			"part": 3,
+			"level": "beginner",
+			"title": {
+				"en": "settings.json — level 1: basic",
+				"vi": "settings.json — mức 1: cơ bản"
+			},
+			"when": {
+				"en": "Just starting out: block a few dangerous commands, one hook. Rename to settings.json to use it.",
+				"vi": "Mới bắt đầu: chặn vài lệnh nguy hiểm, một hook. Đổi tên thành settings.json để dùng."
+			}
+		},
+		{
+			"path": ".claude/settings.json",
+			"part": 3,
+			"level": "beginner",
+			"title": {
+				"en": "settings.json — level 2: full",
+				"vi": "settings.json — mức 2: đầy đủ"
+			},
+			"when": {
+				"en": "The starter kit default: allow/ask/deny + all 5 hooks. Use it once you have scripts/verify.sh.",
+				"vi": "Mặc định của bộ starter: allow/ask/deny + đủ 5 hook. Dùng khi đã có scripts/verify.sh."
+			}
+		},
+		{
+			"path": "variants/settings/safe/settings.json",
+			"part": 3,
+			"level": "advanced",
+			"title": {
+				"en": "settings.json — level 3: strict",
+				"vi": "settings.json — mức 3: chặt"
+			},
+			"when": {
+				"en": "Repos with real data or agents running unattended: ask before any git/python, block the network. Rename to settings.json.",
+				"vi": "Repo có dữ liệu thật hoặc chạy agent tự động: hỏi trước mọi git/python, chặn mạng. Đổi tên thành settings.json."
+			}
+		},
+		{
+			"path": "variants/settings/local/settings.local.json",
+			"part": 4,
+			"level": "beginner",
+			"when": {
+				"en": "Permissions just for your machine (docker, ollama). Add it to .gitignore, don't commit it.",
+				"vi": "Quyền riêng cho máy bạn (docker, ollama). Thêm vào .gitignore, không commit."
+			}
+		},
+		{
+			"path": ".claude/rules/mcp-servers.md",
+			"part": 5,
+			"level": "advanced",
+			"when": {
+				"en": "When the bot has its own MCP tools: rules load only when the agent edits bot/mcp-servers/.",
+				"vi": "Khi bot có MCP tool riêng: luật chỉ nạp lúc agent sửa bot/mcp-servers/."
+			}
+		},
+		{
+			"path": ".claude/rules/prompts.md",
+			"part": 5,
+			"level": "advanced",
+			"when": {
+				"en": "When you start editing prompts/scenarios regularly.",
+				"vi": "Khi bắt đầu sửa prompt/scenario thường xuyên."
+			}
+		},
+		{
+			"path": ".claude/rules/tests.md",
+			"part": 5,
+			"level": "beginner",
+			"when": {
+				"en": "When the agent has \"fixed the test to make it green\" instead of fixing the code.",
+				"vi": "Khi agent từng \"sửa test cho xanh\" thay vì sửa code."
+			}
+		},
+		{
+			"path": ".claude/hooks/session-start.sh",
+			"part": 6,
+			"level": "beginner",
+			"when": {
+				"en": "Work that spans many sessions: every new session reads docs/progress.md automatically.",
+				"vi": "Việc kéo dài nhiều phiên: mỗi phiên mới tự đọc docs/progress.md."
+			}
+		},
+		{
+			"path": ".claude/hooks/block-dangerous.sh",
+			"part": 6,
+			"level": "beginner",
+			"when": {
+				"en": "The first hook to add: blocks recursive deletes, force pushes, reading .env.",
+				"vi": "Hook đầu tiên nên có: chặn xoá đệ quy, push đè, đọc .env."
+			}
+		},
+		{
+			"path": ".claude/hooks/protect-files.sh",
+			"part": 6,
+			"level": "beginner",
+			"when": {
+				"en": "Repos with secret files or generated files the agent must not edit by hand.",
+				"vi": "Repo có file bí mật hoặc file sinh tự động mà agent không được sửa tay."
+			}
+		},
+		{
+			"path": ".claude/hooks/lint-on-edit.sh",
+			"part": 6,
+			"level": "beginner",
+			"when": {
+				"en": "When the agent keeps leaving lint/format errors: check right after every file edit.",
+				"vi": "Khi agent hay để lại lỗi lint/format: soát ngay sau mỗi lần sửa file."
+			}
+		},
+		{
+			"path": ".claude/hooks/stop-gate.sh",
+			"part": 6,
+			"level": "advanced",
+			"when": {
+				"en": "When the agent says \"done\" while tests are red. Needs scripts/verify.sh --quick to run in under ~1 minute.",
+				"vi": "Khi agent báo \"xong\" lúc test còn đỏ. Cần scripts/verify.sh chạy dưới ~1 phút với --quick."
+			}
+		},
+		{
+			"path": ".claude/skills/add-scenario/SKILL.md",
+			"part": 7,
+			"level": "advanced",
+			"when": {
+				"en": "The second time you add a scenario: package the procedure so you never have to explain it again.",
+				"vi": "Khi thêm scenario lần thứ hai: đóng gói quy trình để lần sau không phải dặn lại."
+			}
+		},
+		{
+			"path": ".claude/skills/add-mcp-tool/SKILL.md",
+			"part": 7,
+			"level": "advanced",
+			"when": {
+				"en": "When the bot starts to have many business tools.",
+				"vi": "Khi bot bắt đầu có nhiều tool nghiệp vụ."
+			}
+		},
+		{
+			"path": ".claude/skills/run-evals/SKILL.md",
+			"part": 7,
+			"level": "advanced",
+			"when": {
+				"en": "Once you have evals/ and need a fair before/after comparison.",
+				"vi": "Khi đã có evals/ và cần so sánh trước/sau một cách công bằng."
+			}
+		},
+		{
+			"path": ".claude/skills/fix-from-lesson/SKILL.md",
+			"part": 7,
+			"level": "beginner",
+			"when": {
+				"en": "Every time you fix an agent or bot mistake: go round the full ratchet loop and log it.",
+				"vi": "Mỗi lần sửa lỗi agent hoặc bot: đi đủ vòng bánh cóc và ghi sổ."
+			}
+		},
+		{
+			"path": ".claude/agents/planner.md",
+			"part": 8,
+			"level": "advanced",
+			"when": {
+				"en": "Work over 30 minutes or touching many directories: plan before coding.",
+				"vi": "Việc trên 30 phút hoặc chạm nhiều thư mục: lập plan trước khi code."
+			}
+		},
+		{
+			"path": ".claude/agents/implementer.md",
+			"part": 8,
+			"level": "advanced",
+			"when": {
+				"en": "Pairs with planner: does one milestone at a time with TDD in its own context.",
+				"vi": "Đi cùng planner: làm từng mốc theo TDD trong context riêng."
+			}
+		},
+		{
+			"path": ".claude/agents/prompt-reviewer.md",
+			"part": 8,
+			"level": "advanced",
+			"when": {
+				"en": "Before merging a prompt/scenario change.",
+				"vi": "Trước khi merge thay đổi prompt/scenario."
+			}
+		},
+		{
+			"path": ".claude/agents/security-reviewer.md",
+			"part": 8,
+			"level": "advanced",
+			"when": {
+				"en": "Before merging a tool that writes data, a guardrail or a new dependency.",
+				"vi": "Trước khi merge tool ghi dữ liệu, guardrail hoặc dependency mới."
+			}
+		},
+		{
+			"path": ".claude/agents/eval-runner.md",
+			"part": 8,
+			"level": "advanced",
+			"when": {
+				"en": "When eval logs are too long for the main agent's context.",
+				"vi": "Khi log eval quá dài cho context của agent chính."
+			}
+		},
+		{
+			"path": ".claude/agents/scout.md",
+			"part": 8,
+			"level": "beginner",
+			"when": {
+				"en": "Look up \"where is X\" with a cheap model and keep the main agent's context lean.",
+				"vi": "Tra \"X nằm ở đâu\" bằng model rẻ, giữ context agent chính gọn."
+			}
+		},
+		{
+			"path": ".mcp.json",
+			"part": 9,
+			"level": "advanced",
+			"when": {
+				"en": "When the agent needs to see the chat UI (Playwright) or sample data (Postgres, read-only user). Set DEV_DATABASE_URL in the environment, never in the file.",
+				"vi": "Khi agent cần xem giao diện chat (Playwright) hoặc dữ liệu mẫu (Postgres, user chỉ đọc). Đặt DEV_DATABASE_URL trong môi trường, không ghi vào file."
+			}
+		},
+		{
+			"path": "scripts/verify.sh",
+			"part": 10,
+			"level": "beginner",
+			"when": {
+				"en": "Day one: one command that defines \"done\" for hooks, CI and humans.",
+				"vi": "Ngày đầu tiên: một lệnh định nghĩa \"xong\" cho hook, CI và con người."
+			}
+		},
+		{
+			"path": "docs/plans/000-template.md",
+			"part": 11,
+			"level": "advanced",
+			"when": {
+				"en": "Multi-session work: copy to 001-<name>.md; every milestone has a runnable \"Done when\".",
+				"vi": "Việc nhiều phiên: copy thành 001-<tên>.md, mỗi mốc có \"Xong khi\" chạy được."
+			}
+		},
+		{
+			"path": "docs/progress.md",
+			"part": 12,
+			"level": "beginner",
+			"when": {
+				"en": "Multi-session work: record what's in progress, the next step, blockers.",
+				"vi": "Việc nhiều phiên: ghi đang dở gì, bước tiếp theo, blocker."
+			}
+		},
+		{
+			"path": "docs/lessons.md",
+			"part": 13,
+			"level": "beginner",
+			"when": {
+				"en": "From the first mistake: one line per mistake, with a guard against it coming back.",
+				"vi": "Từ lỗi đầu tiên: mỗi lỗi một dòng, kèm chốt chống tái phát."
+			}
+		},
+		{
+			"path": "evals/cases/refund-policy.yaml",
+			"part": 14,
+			"level": "advanced",
+			"when": {
+				"en": "Once the bot can chat: every real mistake becomes a case, rerun on every prompt/model change.",
+				"vi": "Khi bot đã chat được: mỗi lỗi thật thành một case, chạy lại mỗi lần đổi prompt/model."
+			}
+		},
+		{
+			"path": ".github/workflows/ci.yml",
+			"part": 15,
+			"level": "beginner",
+			"when": {
+				"en": "As soon as you have verify.sh: local hooks can be switched off, CI can't.",
+				"vi": "Ngay khi có verify.sh: hook ở máy có thể bị tắt, CI thì không."
+			}
+		},
+		{
+			"path": ".devcontainer/devcontainer.json",
+			"part": 16,
+			"level": "advanced",
+			"when": {
+				"en": "When the agent runs unattended for long or with permission prompts bypassed: run it in a container.",
+				"vi": "Khi cho agent chạy tự động lâu hoặc dùng chế độ bỏ qua hỏi quyền: chạy trong container."
+			}
+		}
+	]
+}

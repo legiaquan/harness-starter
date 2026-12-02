@@ -1,0 +1,51 @@
+# .github/workflows/template-test.yml — checks the starter itself (not your project: that is ci.yml).
+# static: shellcheck, JSON/YAML, settings → hooks, hooks on fake stdin.
+# init: scripts/init.sh for every language × safety level, on Linux and macOS, then verify.sh --quick.
+# scripts/init.sh --prune deletes this file once you have set up your project.
+name: template-test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: template-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - run: shellcheck --version | head -2 && jq --version
+      - run: .github/scripts/test-starter.sh static
+
+  init:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        lang: [python, node, go]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # verify.sh (python) needs ruff; the bare template has no Python files, so it only proves the script runs.
+      - run: pip install ruff pyyaml
+      - name: Install shellcheck (macOS)
+        if: runner.os == 'macOS'
+        run: brew install shellcheck
+      - run: .github/scripts/test-starter.sh init ${{ matrix.lang }}

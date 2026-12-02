@@ -1,0 +1,46 @@
+name: Bug in a template
+description: A hook, script, settings file or other template does not work as described.
+title: "[template] "
+labels: [bug, template]
+body:
+  - type: input
+    id: file
+    attributes:
+      label: Which file?
+      placeholder: .claude/hooks/block-dangerous.sh
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What is wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For a hook, the JSON you piped into it is the fastest repro.
+      placeholder: |
+        echo '{"tool_name":"Bash","tool_input":{"command":"rm -rf build"}}' | .claude/hooks/block-dangerous.sh; echo $?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: Paste the output. Remove any secrets or internal paths first.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "macOS 15 / Ubuntu 24.04, bash 5.2, jq 1.7, Claude Code 2.x"

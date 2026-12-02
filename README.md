@@ -1,0 +1,167 @@
+# Harness Engineering — Template Library
+
+[![template-test](https://github.com/legiaquan/harness-starter/actions/workflows/template-test.yml/badge.svg)](https://github.com/legiaquan/harness-starter/actions/workflows/template-test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-3369ff.svg)](LICENSE)
+[![Read the handbook](https://img.shields.io/badge/read-the%20handbook-3369ff.svg)](https://harness-engineering.camguide.app/)
+[![GitHub stars](https://img.shields.io/github/stars/legiaquan/harness-starter?style=social)](https://github.com/legiaquan/harness-starter/stargazers)
+
+**Same model, better results: a ready-made harness (rules, hooks, checks, CI) for coding agents such as Claude Code.**
+**Cùng một model, kết quả tốt hơn: bộ harness dựng sẵn (luật, hook, kiểm tra, CI) cho coding agent như Claude Code.** ([Tiếng Việt ↓](#tiếng-việt))
+
+<p align="center"><img src=".github/assets/harness-loop.svg" alt="The harness loop: you give a task, the harness builds context, the model decides, a PreToolUse hook checks the call, the tool runs, a PostToolUse hook lints, errors go back; the Stop hook lets the agent finish only when verify.sh is green" width="760"></p>
+
+Every file here is a working template from the [Harness Engineering handbook](https://harness-engineering.camguide.app/),
+where each one is explained in a lesson: why it exists, what mistake it prevents, and when you need it.
+The example project is a Python customer-support chatbot (`ai-chatbot`); `scripts/init.sh` swaps in Node or Go.
+
+## Quick start
+
+1. **Use this template** (the green button above, or [this link](https://github.com/legiaquan/harness-starter/generate)), then clone your new repo.
+   Or copy it into an existing repo: `git clone --depth 1 https://github.com/legiaquan/harness-starter.git && rm -rf harness-starter/.git`.
+2. **Run `scripts/init.sh`**: pick your language (Python / Node / Go) and a safety level (safe / balanced / autonomous).
+   It copies the matching `verify.sh` and `settings.json` into place, makes hooks executable and checks `jq` / `shellcheck`.
+   ```console
+   $ scripts/init.sh --lang node --safety balanced --yes
+   Setting up the harness: language=node, safety=balanced
+     scripts/verify.sh            <- variants/verify/node/verify.sh
+     .claude/settings.json        <- variants/settings/balanced/settings.json
+   ```
+3. **Start Claude Code** in the folder (`claude`), run `/hooks` to see what loaded, and give it a task.
+   Then edit `CLAUDE.md` and `AGENTS.md` so they describe *your* project, not the example.
+
+Watch a real session first: [the first session](https://harness-engineering.camguide.app/00b-meet-the-agent/) and
+[a hook blocking `rm -rf`](https://harness-engineering.camguide.app/02-guide-then-check/) (terminal recordings on the handbook).
+
+## What's inside
+
+Each row links to the file's part on the handbook's [harness structure](https://harness-engineering.camguide.app/harness-structure/) page and to the lesson that explains it.
+Level: **beginner** = worth having from day one; **advanced** = add when you hit the problem it solves.
+
+<!-- inside:start -->
+| File | Level | When to use it | Learn |
+|---|---|---|---|
+| [`CLAUDE.md`](CLAUDE.md) | beginner | Day one: every repo that uses Claude Code. Replace the commands and surprises with your project's own. | [Part 1](https://harness-engineering.camguide.app/harness-structure/?part=1&tab=templates) · [Lesson 4 · Context](https://harness-engineering.camguide.app/04-context/) |
+| [`AGENTS.md`](AGENTS.md) | beginner | Day one, especially when the team uses several agents (Claude, Codex, Cursor). | [Part 2](https://harness-engineering.camguide.app/harness-structure/?part=2&tab=templates) · [Lesson 2 · Guide & check](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`variants/settings/minimal/settings.json`](variants/settings/minimal/settings.json)<br>settings.json — level 1: basic | beginner | Just starting out: block a few dangerous commands, one hook. Rename to settings.json to use it. | [Part 3](https://harness-engineering.camguide.app/harness-structure/?part=3&tab=templates) · [Lesson 7 · Permissions](https://harness-engineering.camguide.app/07-permissions-tools-sandbox/) |
+| [`.claude/settings.json`](.claude/settings.json)<br>settings.json — level 2: full | beginner | The starter kit default: allow/ask/deny + all 5 hooks. Use it once you have scripts/verify.sh. | [Part 3](https://harness-engineering.camguide.app/harness-structure/?part=3&tab=templates) · [Lesson 7 · Permissions](https://harness-engineering.camguide.app/07-permissions-tools-sandbox/) |
+| [`variants/settings/safe/settings.json`](variants/settings/safe/settings.json)<br>settings.json — level 3: strict | advanced | Repos with real data or agents running unattended: ask before any git/python, block the network. Rename to settings.json. | [Part 3](https://harness-engineering.camguide.app/harness-structure/?part=3&tab=templates) · [Lesson 7 · Permissions](https://harness-engineering.camguide.app/07-permissions-tools-sandbox/) |
+| [`variants/settings/local/settings.local.json`](variants/settings/local/settings.local.json) | beginner | Permissions just for your machine (docker, ollama). Add it to .gitignore, don't commit it. | [Part 4](https://harness-engineering.camguide.app/harness-structure/?part=4&tab=templates) · [Lesson 7 · Permissions](https://harness-engineering.camguide.app/07-permissions-tools-sandbox/) |
+| [`.claude/rules/mcp-servers.md`](.claude/rules/mcp-servers.md) | advanced | When the bot has its own MCP tools: rules load only when the agent edits bot/mcp-servers/. | [Part 5](https://harness-engineering.camguide.app/harness-structure/?part=5&tab=templates) · [Lesson 4 · Context](https://harness-engineering.camguide.app/04-context/) |
+| [`.claude/rules/prompts.md`](.claude/rules/prompts.md) | advanced | When you start editing prompts/scenarios regularly. | [Part 5](https://harness-engineering.camguide.app/harness-structure/?part=5&tab=templates) · [Lesson 4 · Context](https://harness-engineering.camguide.app/04-context/) |
+| [`.claude/rules/tests.md`](.claude/rules/tests.md) | beginner | When the agent has "fixed the test to make it green" instead of fixing the code. | [Part 5](https://harness-engineering.camguide.app/harness-structure/?part=5&tab=templates) · [Lesson 4 · Context](https://harness-engineering.camguide.app/04-context/) |
+| [`.claude/hooks/session-start.sh`](.claude/hooks/session-start.sh) | beginner | Work that spans many sessions: every new session reads docs/progress.md automatically. | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates) · [Lesson 2 · Guide & check](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`.claude/hooks/block-dangerous.sh`](.claude/hooks/block-dangerous.sh) | beginner | The first hook to add: blocks recursive deletes, force pushes, reading .env. | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates) · [Lesson 2 · Guide & check](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`.claude/hooks/protect-files.sh`](.claude/hooks/protect-files.sh) | beginner | Repos with secret files or generated files the agent must not edit by hand. | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates) · [Lesson 2 · Guide & check](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`.claude/hooks/lint-on-edit.sh`](.claude/hooks/lint-on-edit.sh) | beginner | When the agent keeps leaving lint/format errors: check right after every file edit. | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates) · [Lesson 2 · Guide & check](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`.claude/hooks/stop-gate.sh`](.claude/hooks/stop-gate.sh) | advanced | When the agent says "done" while tests are red. Needs scripts/verify.sh --quick to run in under ~1 minute. | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates) · [Lesson 2 · Guide & check](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`.claude/skills/add-scenario/SKILL.md`](.claude/skills/add-scenario/SKILL.md) | advanced | The second time you add a scenario: package the procedure so you never have to explain it again. | [Part 7](https://harness-engineering.camguide.app/harness-structure/?part=7&tab=templates) · [Lesson 4 · Context](https://harness-engineering.camguide.app/04-context/) |
+| [`.claude/skills/add-mcp-tool/SKILL.md`](.claude/skills/add-mcp-tool/SKILL.md) | advanced | When the bot starts to have many business tools. | [Part 7](https://harness-engineering.camguide.app/harness-structure/?part=7&tab=templates) · [Lesson 4 · Context](https://harness-engineering.camguide.app/04-context/) |
+| [`.claude/skills/run-evals/SKILL.md`](.claude/skills/run-evals/SKILL.md) | advanced | Once you have evals/ and need a fair before/after comparison. | [Part 7](https://harness-engineering.camguide.app/harness-structure/?part=7&tab=templates) · [Lesson 4 · Context](https://harness-engineering.camguide.app/04-context/) |
+| [`.claude/skills/fix-from-lesson/SKILL.md`](.claude/skills/fix-from-lesson/SKILL.md) | beginner | Every time you fix an agent or bot mistake: go round the full ratchet loop and log it. | [Part 7](https://harness-engineering.camguide.app/harness-structure/?part=7&tab=templates) · [Lesson 4 · Context](https://harness-engineering.camguide.app/04-context/) |
+| [`.claude/agents/planner.md`](.claude/agents/planner.md) | advanced | Work over 30 minutes or touching many directories: plan before coding. | [Part 8](https://harness-engineering.camguide.app/harness-structure/?part=8&tab=templates) · [Lesson 5 · Multiple agents](https://harness-engineering.camguide.app/05-multi-agent/) |
+| [`.claude/agents/implementer.md`](.claude/agents/implementer.md) | advanced | Pairs with planner: does one milestone at a time with TDD in its own context. | [Part 8](https://harness-engineering.camguide.app/harness-structure/?part=8&tab=templates) · [Lesson 5 · Multiple agents](https://harness-engineering.camguide.app/05-multi-agent/) |
+| [`.claude/agents/prompt-reviewer.md`](.claude/agents/prompt-reviewer.md) | advanced | Before merging a prompt/scenario change. | [Part 8](https://harness-engineering.camguide.app/harness-structure/?part=8&tab=templates) · [Lesson 5 · Multiple agents](https://harness-engineering.camguide.app/05-multi-agent/) |
+| [`.claude/agents/security-reviewer.md`](.claude/agents/security-reviewer.md) | advanced | Before merging a tool that writes data, a guardrail or a new dependency. | [Part 8](https://harness-engineering.camguide.app/harness-structure/?part=8&tab=templates) · [Lesson 5 · Multiple agents](https://harness-engineering.camguide.app/05-multi-agent/) |
+| [`.claude/agents/eval-runner.md`](.claude/agents/eval-runner.md) | advanced | When eval logs are too long for the main agent's context. | [Part 8](https://harness-engineering.camguide.app/harness-structure/?part=8&tab=templates) · [Lesson 5 · Multiple agents](https://harness-engineering.camguide.app/05-multi-agent/) |
+| [`.claude/agents/scout.md`](.claude/agents/scout.md) | beginner | Look up "where is X" with a cheap model and keep the main agent's context lean. | [Part 8](https://harness-engineering.camguide.app/harness-structure/?part=8&tab=templates) · [Lesson 5 · Multiple agents](https://harness-engineering.camguide.app/05-multi-agent/) |
+| [`.mcp.json`](.mcp.json) | advanced | When the agent needs to see the chat UI (Playwright) or sample data (Postgres, read-only user). Set DEV_DATABASE_URL in the environment, never in the file. | [Part 9](https://harness-engineering.camguide.app/harness-structure/?part=9&tab=templates) · [Lesson 7 · Permissions](https://harness-engineering.camguide.app/07-permissions-tools-sandbox/) |
+| [`scripts/verify.sh`](scripts/verify.sh) | beginner | Day one: one command that defines "done" for hooks, CI and humans. | [Part 10](https://harness-engineering.camguide.app/harness-structure/?part=10&tab=templates) · [Lesson 2 · Guide & check](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`docs/plans/000-template.md`](docs/plans/000-template.md) | advanced | Multi-session work: copy to 001-<name>.md; every milestone has a runnable "Done when". | [Part 11](https://harness-engineering.camguide.app/harness-structure/?part=11&tab=templates) · [Lesson 5 · Multiple agents](https://harness-engineering.camguide.app/05-multi-agent/) |
+| [`docs/progress.md`](docs/progress.md) | beginner | Multi-session work: record what's in progress, the next step, blockers. | [Part 12](https://harness-engineering.camguide.app/harness-structure/?part=12&tab=templates) · [Lesson 4 · Context](https://harness-engineering.camguide.app/04-context/) |
+| [`docs/lessons.md`](docs/lessons.md) | beginner | From the first mistake: one line per mistake, with a guard against it coming back. | [Part 13](https://harness-engineering.camguide.app/harness-structure/?part=13&tab=templates) · [Lesson 3 · The ratchet](https://harness-engineering.camguide.app/03-ratchet/) |
+| [`evals/cases/refund-policy.yaml`](evals/cases/refund-policy.yaml) | advanced | Once the bot can chat: every real mistake becomes a case, rerun on every prompt/model change. | [Part 14](https://harness-engineering.camguide.app/harness-structure/?part=14&tab=templates) · [Lesson 10 · Evals](https://harness-engineering.camguide.app/10-evals-in-depth/) |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | beginner | As soon as you have verify.sh: local hooks can be switched off, CI can't. | [Part 15](https://harness-engineering.camguide.app/harness-structure/?part=15&tab=templates) · [Lesson 3 · The ratchet](https://harness-engineering.camguide.app/03-ratchet/) |
+| [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) | advanced | When the agent runs unattended for long or with permission prompts bypassed: run it in a container. | [Part 16](https://harness-engineering.camguide.app/harness-structure/?part=16&tab=templates) · [Lesson 7 · Sandbox](https://harness-engineering.camguide.app/07-permissions-tools-sandbox/) |
+<!-- inside:end -->
+
+Also in the repo: `scripts/init.sh` (setup), `variants/` (see below), `README.md`, `LICENSE`, `CONTRIBUTING.md`,
+`CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, and `.github/` (issue forms, PR template, CI for this repo).
+
+## Choose a variant
+
+The root holds the default: **Python + balanced**. Everything else lives in [`variants/`](variants/), described in [VARIANTS.md](VARIANTS.md).
+
+| You want | Run | Or copy by hand |
+|---|---|---|
+| Node.js / TypeScript | `scripts/init.sh --lang node` | `variants/verify/node/verify.sh` → `scripts/verify.sh` |
+| Go | `scripts/init.sh --lang go` | `variants/verify/go/verify.sh` → `scripts/verify.sh` |
+| Web front-end | `scripts/init.sh --lang node --web` | `variants/web-frontend/*` → `CLAUDE.md`, `.claude/settings.json` |
+| **safe**: ask before git/python, no network | `--safety safe` | `variants/settings/safe/settings.json` → `.claude/settings.json` |
+| **balanced**: tests and lint free, ask before push (default) | `--safety balanced` | `variants/settings/balanced/settings.json` |
+| **autonomous**: accept edits, broad allow list, devcontainer only | `--safety autonomous` | `variants/settings/autonomous/settings.json` |
+
+When you are done choosing, `scripts/init.sh --prune --yes` deletes `variants/` and the files that only matter to this starter repo.
+
+## Compatibility
+
+- **Claude Code**: every file is checked against Claude Code **2.1** (last checked: <!-- verified -->2026-12-02<!-- /verified -->).
+  Hooks need `jq`; `shellcheck` is optional but recommended. macOS and Linux (bash 3.2+). On Windows, use WSL or the devcontainer.
+- **Codex, Cursor, Copilot and other agents**: they read `AGENTS.md` (and `CLAUDE.md` imports it with `@AGENTS.md`),
+  and `scripts/verify.sh` + CI work for any agent or human. `.claude/settings.json`, hooks, skills, subagents and `.mcp.json`
+  are **Claude Code features**: other tools ignore them, so their guardrails do not apply there.
+- **What runs where**: hooks, `verify.sh` and the agent's tools run on your machine (or in the devcontainer);
+  CI runs on GitHub Actions; the model runs wherever your Claude Code account or model endpoint is. Bot evals
+  (`evals/`) call your own model gateway, configured with `LITELLM_BASE_URL` / `LITELLM_API_KEY` secrets in CI.
+
+## FAQ
+
+<details><summary><b>A hook doesn't run.</b></summary>
+
+Settings are read when a session starts: restart Claude Code, then run `/hooks` to see what it loaded.
+Check that the script is executable (`chmod +x .claude/hooks/*.sh`, or `scripts/init.sh`), that `.claude/settings.json` is valid JSON
+(`jq empty .claude/settings.json`), and test the hook by hand with fake input:
+`echo '{"tool_name":"Bash","tool_input":{"command":"rm -rf build"}}' | .claude/hooks/block-dangerous.sh; echo $?` (expect `2`).
+</details>
+
+<details><summary><b>jq or shellcheck is missing.</b></summary>
+
+`jq` is required: every hook reads its JSON input with it, and without it they cannot block anything.
+`brew install jq shellcheck` (macOS) or `sudo apt-get install jq shellcheck` (Debian/Ubuntu). Hooks and `verify.sh` skip
+`shellcheck` when it is not installed; CI installs it.
+</details>
+
+<details><summary><b>How do I turn a hook off?</b></summary>
+
+Delete its entry under `"hooks"` in `.claude/settings.json` (the file can stay). To switch every hook off on your machine only,
+put `{ "disableAllHooks": true }` in `.claude/settings.local.json` (git-ignored). Remember CI still runs `verify.sh`.
+</details>
+
+<details><summary><b>The Stop hook times out or takes too long.</b></summary>
+
+The Stop hook runs `scripts/verify.sh --quick`; keep that under about a minute by skipping slow steps when `--quick` is passed.
+The `"timeout"` on the Stop hook entry in `.claude/settings.json` is in seconds (600 in the default settings).
+</details>
+
+<details><summary><b>Can I use this in an existing repo?</b></summary>
+
+Yes: copy the files you want (start with the beginner ones in the table), merge your existing `.claude/settings.json` by hand,
+and run `scripts/init.sh` if you copied `variants/` too.
+</details>
+
+## Tiếng Việt
+
+Bộ mẫu harness cho coding agent (Claude Code, Codex, Cursor): `CLAUDE.md`, `AGENTS.md`, hook chặn lệnh nguy hiểm,
+`scripts/verify.sh` (định nghĩa "xong"), skill, subagent, CI. Mỗi file được giải thích trong
+[sổ tay Harness Engineering](https://harness-engineering.camguide.app/vi/) (bản tiếng Việt).
+
+1. Bấm **Use this template** (hoặc `git clone --depth 1`).
+2. Chạy `scripts/init.sh`: chọn ngôn ngữ (python / node / go) và mức an toàn (safe / balanced / autonomous).
+3. Mở Claude Code trong thư mục, gõ `/hooks` để xem hook đã nạp, rồi sửa `CLAUDE.md`, `AGENTS.md` cho đúng dự án của bạn.
+
+Các bản biến thể nằm trong `variants/` (xem [VARIANTS.md](VARIANTS.md)). Báo lỗi hoặc góp ý: mở issue (có mẫu sẵn) hoặc
+hỏi trong [Discussions](https://github.com/legiaquan/harness-starter/discussions). Xem [cấu trúc harness](https://harness-engineering.camguide.app/vi/harness-structure/) để biết từng file dùng khi nào.
+
+## Contributing
+
+Pull requests are welcome: template fixes, new variants, better hooks. Read [CONTRIBUTING.md](CONTRIBUTING.md) first:
+this repo is exported from the handbook's source, so merged changes are ported back there and sync out again.
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report security problems privately ([SECURITY.md](SECURITY.md)).
+
+## License and credits
+
+[MIT](LICENSE). Built for the [Harness Engineering handbook](https://harness-engineering.camguide.app/).
+Thanks to [ai-boost/awesome-harness-engineering](https://github.com/ai-boost/awesome-harness-engineering) for the map of the field,
+to the [Claude Code documentation](https://docs.anthropic.com/en/docs/claude-code) for hooks and settings,
+and to the [Contributor Covenant](https://www.contributor-covenant.org/).
+
+If these templates saved you a mistake, [star the repo](https://github.com/legiaquan/harness-starter) so others find it.

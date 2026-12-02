@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">The harness loop</title>
+  <desc id="d">You give a task. The harness builds context from CLAUDE.md, AGENTS.md and rules. The model decides on a tool call. A PreToolUse hook checks it, the tool runs, a PostToolUse hook lints the result, errors go back into context. The Stop hook runs verify.sh: only green ends the loop.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3c7ff"/></marker>
+  </defs>
+  <rect width="760" height="360" rx="16" fill="#17181c"/>
+  <rect x="0" y="0" width="10" height="360" rx="4" fill="#3369ff"/>
+  <g font-size="15" text-anchor="middle">
+    <g>
+      <rect x="40" y="40" width="130" height="58" rx="10" fill="#26282e" stroke="#5b5f6b"/>
+      <text x="105" y="65" fill="#ffffff" font-weight="700">You</text>
+      <text x="105" y="85" fill="#c0c2c7" font-size="13">give a task</text>
+    </g>
+    <g>
+      <rect x="215" y="40" width="230" height="58" rx="10" fill="#1d2a4d" stroke="#3369ff"/>
+      <text x="330" y="65" fill="#ffffff" font-weight="700">Harness: context</text>
+      <text x="330" y="85" fill="#c0c2c7" font-size="13">CLAUDE.md · AGENTS.md · rules</text>
+    </g>
+    <g>
+      <rect x="520" y="40" width="200" height="58" rx="10" fill="#26282e" stroke="#b3c7ff"/>
+      <text x="620" y="65" fill="#ffffff" font-weight="700">Model</text>
+      <text x="620" y="85" fill="#c0c2c7" font-size="13">decides the next tool call</text>
+    </g>
+    <g>
+      <rect x="520" y="160" width="200" height="58" rx="10" fill="#1d2a4d" stroke="#3369ff"/>
+      <text x="620" y="185" fill="#ffffff" font-weight="700">PreToolUse hook</text>
+      <text x="620" y="205" fill="#c0c2c7" font-size="13">permissions · block-dangerous</text>
+    </g>
+    <g>
+      <rect x="520" y="275" width="200" height="58" rx="10" fill="#26282e" stroke="#5b5f6b"/>
+      <text x="620" y="300" fill="#ffffff" font-weight="700">Tool runs</text>
+      <text x="620" y="320" fill="#c0c2c7" font-size="13">read · edit · bash · MCP</text>
+    </g>
+    <g>
+      <rect x="230" y="275" width="200" height="58" rx="10" fill="#1d2a4d" stroke="#3369ff"/>
+      <text x="330" y="300" fill="#ffffff" font-weight="700">PostToolUse hook</text>
+      <text x="330" y="320" fill="#c0c2c7" font-size="13">lint-on-edit: errors → context</text>
+    </g>
+    <g>
+      <rect x="40" y="160" width="190" height="58" rx="10" fill="#183a2a" stroke="#3fb67b"/>
+      <text x="135" y="185" fill="#ffffff" font-weight="700">Stop hook</text>
+      <text x="135" y="205" fill="#c0c2c7" font-size="13">verify.sh green = done</text>
+    </g>
+  </g>
+  <g stroke="#b3c7ff" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M170 69H211"/>
+    <path d="M445 69H516"/>
+    <path d="M620 98V156"/>
+    <path d="M620 218V271"/>
+    <path d="M520 304H434"/>
+    <path d="M330 275V240Q330 230 340 226L500 120Q510 112 520 106" stroke-dasharray="5 4"/>
+    <path d="M520 85Q300 140 234 180"/>
+  </g>
+  <text x="290" y="137" fill="#b3c7ff" font-size="13" text-anchor="middle">wants to stop</text>
+  <text x="342" y="258" fill="#b3c7ff" font-size="13" text-anchor="start">red: fix and retry</text>
+</svg>

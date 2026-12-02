@@ -1,0 +1,36 @@
+# Secrets: never commit them (the hooks also block the agent from reading them)
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Personal Claude Code settings (see variants/settings/local/settings.local.json)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Generated
+bot/knowledge/index/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Go
+/bin/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

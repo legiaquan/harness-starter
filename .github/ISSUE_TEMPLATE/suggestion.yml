@@ -1,0 +1,19 @@
+name: Suggestion for improvement
+description: A new template, a variant, or a better way to do something.
+title: "[idea] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What would you add or change?
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale
+      description: Which mistake or pain does it prevent? A real example helps most.
+    validations:
+      required: true
