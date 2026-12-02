@@ -29,7 +29,7 @@
 				"vi": "settings.json — mức 1: cơ bản"
 			},
 			"when": {
-				"en": "Just starting out: block a few dangerous commands, one hook. Rename to settings.json to use it.",
+				"en": "Just starting out: block a few dangerous commands, one hook. Use it: `scripts/init.sh` does not pick this level; copy it to `.claude/settings.json`.",
 				"vi": "Mới bắt đầu: chặn vài lệnh nguy hiểm, một hook. Đổi tên thành settings.json để dùng."
 			}
 		},
@@ -55,7 +55,7 @@
 				"vi": "settings.json — mức 3: chặt"
 			},
 			"when": {
-				"en": "Repos with real data or agents running unattended: ask before any git/python, block the network. Rename to settings.json.",
+				"en": "Repos with real data or agents running unattended: ask before any git/python, block the network. Use it: `scripts/init.sh --safety safe`.",
 				"vi": "Repo có dữ liệu thật hoặc chạy agent tự động: hỏi trước mọi git/python, chặn mạng. Đổi tên thành settings.json."
 			}
 		},
@@ -64,7 +64,7 @@
 			"part": 4,
 			"level": "beginner",
 			"when": {
-				"en": "Permissions just for your machine (docker, ollama). Add it to .gitignore, don't commit it.",
+				"en": "Permissions just for your machine (docker, ollama). Use it: copy to `.claude/settings.local.json` (already in `.gitignore`), never commit it.",
 				"vi": "Quyền riêng cho máy bạn (docker, ollama). Thêm vào .gitignore, không commit."
 			}
 		},
