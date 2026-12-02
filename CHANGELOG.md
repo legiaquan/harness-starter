@@ -7,6 +7,8 @@ summary and source commit; a release moves those lines under a version and tags 
 
 ## [Unreleased]
 
+- 2026-12-02: chore(templates): bump actions/checkout and setup-python to v7 (#3) (.github/workflows/ci.yml, .github/workflows/template-test.yml; source `5002116`)
+
 ## [0.1.0] - 2026-12-02
 
 First public release, exported from the handbook source (source `4dee353`).
