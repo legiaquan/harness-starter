@@ -7,11 +7,9 @@ summary and source commit; a release moves those lines under a version and tags 
 
 ## [Unreleased]
 
-- 2026-12-02: feat(starter): public harness-starter repo export + auto-sync (#2) (.claude/agents/eval-runner.md, .claude/agents/implementer.md, .claude/agents/planner.md, .claude/agents/prompt-reviewer.md, .claude/agents/scout.md; source `4dee353`)
-
 ## [0.1.0] - 2026-12-02
 
-First public release.
+First public release, exported from the handbook source (source `4dee353`).
 
 ### Added
 - The handbook's template library: `CLAUDE.md`, `AGENTS.md`, `.claude/` (settings, 5 hooks, 3 rules, 4 skills, 6 subagents),
