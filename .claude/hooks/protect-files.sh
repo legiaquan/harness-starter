@@ -4,6 +4,10 @@
 # a hook always runs. stdin: {"tool_name":"Edit","tool_input":{"file_path":"/abs/path", ...}}
 set -euo pipefail
 
+# Without jq the file path would read as empty and every edit would pass: fail closed instead.
+# shellcheck source-path=SCRIPTDIR source=lib/require-jq.sh
+source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh"
+require_jq protect-files.sh
 input=$(cat)
 file=$(jq -r '.tool_input.file_path // .tool_input.path // empty' <<<"$input")
 [ -z "$file" ] && exit 0
@@ -18,8 +22,10 @@ block() {
 }
 
 case "$base" in
-  .env | .env.*) [ "$base" = ".env.example" ] || block "secrets file, use .env.example to record variable names" ;;
-  *.pem | *.key | *.p12 | id_rsa | id_ed25519) block "private key" ;;
+  # Committed templates (.env.example/.sample/.template) hold only variable names: always allowed.
+  .env.example | .env.sample | .env.template) ;;
+  .env | .env.*) block "secrets file, use .env.example to record variable names" ;;
+  *.pem | *.key | *.p12 | *.pfx | *.jks | *.keystore | id_rsa | id_dsa | id_ecdsa | id_ed25519) block "private key" ;;
 esac
 
 case "$rel" in

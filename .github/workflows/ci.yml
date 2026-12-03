@@ -1,5 +1,9 @@
 # .github/workflows/ci.yml — the last safety net. Local hooks can be switched off; CI can't.
-# Runs exactly scripts/verify.sh (the same definition of "done" as the Stop hook), plus harness checks.
+# Parity: CI runs the same scripts as the local definition of done (scripts/verify.sh, which also runs the harness
+# checks), so "green on my machine" and "green in CI" mean the same thing.
+# Branch protection on main requires the job names listed in .github/required-checks.txt: rename a job → update
+# branch protection and that file in the same change (scripts/check-harness.sh checks they match).
+# No workflow-level `paths:` filter: a required check that never runs blocks every PR.
 name: ci
 
 on:
@@ -7,6 +11,7 @@ on:
   push:
     branches: [main]
 
+# Least privilege: read-only by default; a job that needs to write asks for it itself.
 permissions:
   contents: read
 
@@ -15,11 +20,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  harness:
+    name: Harness (hook self-test, invariants, shellcheck)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v7
+
+      # The harness is code too: with broken JSON or a hook that fails open, the agent loses its safety net silently.
+      - name: Harness invariants (settings, hooks, agents, context size, lessons, CI)
+        run: scripts/check-harness.sh
+      - name: Hook self-test (fake hook input, expected exit codes)
+        run: .claude/hooks/selftest.sh
+      - name: Stop gate only looks at this branch's changes
+        run: scripts/test-stop-gate.sh
+      - name: check-harness mutation test (a broken harness copy must fail)
+        run: scripts/test-check-harness.sh
+      - name: ui-evidence check self-test
+        run: scripts/test-check-ui-evidence.sh
+      - name: shellcheck
+        run: shellcheck -x .claude/hooks/*.sh .claude/hooks/lib/*.sh scripts/*.sh
+
+  verify:
+    name: Verify (scripts/verify.sh)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
@@ -29,12 +62,6 @@ jobs:
         run: |
           pip install ruff mypy pytest pyyaml
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-
-      # The harness is code too: with broken JSON or a hook syntax error the agent loses its safety net and nobody notices.
-      - name: Check the harness
-        run: |
-          jq empty .claude/settings.json .mcp.json
-          shellcheck .claude/hooks/*.sh scripts/*.sh
 
       - name: Definition of Done
         run: scripts/verify.sh

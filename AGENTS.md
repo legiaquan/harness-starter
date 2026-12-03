@@ -18,11 +18,13 @@
 - [ ] `scripts/verify.sh` is green; paste its last line into your report.
 - [ ] Added/changed a scenario → a matching eval case exists in `evals/cases/`.
 - [ ] Changed a prompt or the model → run the full `python evals/run.py`, record pass rate before/after.
-- [ ] Fixed a mistake the agent caused → add a line to `docs/lessons.md`.
+- [ ] Fixed a mistake the agent caused → a guard against it, the story in `docs/lessons.md` and one rule line in
+      `.claude/rules/lessons-learned.md` (`/fix-from-lesson`).
 
 ## Escalation
 Blocked (missing permission, red test with no clear cause, conflicting requirements) → stop, write the blocker
-in `docs/progress.md`, ask a human. Don't guess, don't disable tests to get green.
+in `docs/progress.md`, and report `BLOCKED: <question>` to whoever gave you the task (a human, or the agent that
+dispatched you). Don't guess, don't disable tests to get green.
 
 ## Spec template when taking a task
 Goal · Out of scope · Done criteria (a command you can run) · Files expected to change · Risks.

@@ -4,6 +4,10 @@
 # before the mistake spreads to other files. Tools that aren't installed are skipped, not enforced.
 set -euo pipefail
 
+# Without jq the file path would read as empty and nothing would be checked: fail closed instead.
+# shellcheck source-path=SCRIPTDIR source=lib/require-jq.sh
+source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh"
+require_jq lint-on-edit.sh
 input=$(cat)
 file=$(jq -r '.tool_input.file_path // empty' <<<"$input")
 if [ -z "$file" ] || [ ! -f "$file" ]; then exit 0; fi
@@ -29,9 +33,7 @@ case "$file" in
     fi
     ;;
   *.json)
-    if have jq; then
-      out=$(jq empty "$file" 2>&1) || fail "Invalid JSON: $out"
-    fi
+    out=$(jq empty "$file" 2>&1) || fail "Invalid JSON: $out"
     ;;
   *.yaml | *.yml)
     if have python3 && python3 -c 'import yaml' 2>/dev/null; then

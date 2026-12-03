@@ -13,6 +13,9 @@ description: Fixes an agent or chatbot mistake with the ratchet loop (reproduce 
 4. **Pick the constraint level** (the lowest that is reliable enough):
    1 a line in CLAUDE.md/AGENTS.md · 2 rule/skill · 3 test/eval · 4 hook/guardrail/CI · 5 generator/schema.
 5. **Add the constraint**, then rerun step 3 → it must be GREEN; run `scripts/verify.sh`.
-6. **Log it:** add a line to `docs/lessons.md` in the format at the top of the file.
+6. **Log it, in two places:**
+   - the story: one line at the top of the "Log" section of `docs/lessons.md` (not auto-loaded), in its format;
+   - the rule: one line right below `Format:` in `.claude/rules/lessons-learned.md` (always loaded, so keep it short):
+     `- YYYY-MM-DD · <rule> · automated: hook|selftest|test|ci|no (<guardrail>)`. `no` means prose only: automate it soon.
 
-Done when: the reproducing test/eval is green, verify is green, and there is a new line in `docs/lessons.md`.
+Done when: the reproducing test/eval is green, verify is green, and both lines exist (`scripts/check-harness.sh` checks the format).

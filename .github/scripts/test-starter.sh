@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # .github/scripts/test-starter.sh — checks this template repo (run by .github/workflows/template-test.yml).
-#   .github/scripts/test-starter.sh static        shellcheck, JSON/YAML, settings → hooks, hooks on fake stdin
+#   .github/scripts/test-starter.sh static        shellcheck, JSON/YAML, settings → hooks, hooks on fake stdin,
+#                                                  the harness's own checks (check-harness.sh with this .gitignore,
+#                                                  hook selftest, stop-gate scenarios, mutation test)
 #   .github/scripts/test-starter.sh init <lang>    run scripts/init.sh in a scratch copy for each safety level,
 #                                                  then run the chosen scripts/verify.sh --quick there
 # Needs jq, python3 with PyYAML, shellcheck. Works with bash 3.2 (macOS).
@@ -77,6 +79,14 @@ static() {
   printf '{"a": 1}\n' >"$tmp/good.json"
   expect 2 lint-on-edit.sh "$(edit_file "$tmp/bad.json")"
   expect 0 lint-on-edit.sh "$(edit_file "$tmp/good.json")"
+
+  echo "== The harness's own checks (check-harness.sh sees this repo's real .gitignore)"
+  for c in scripts/check-harness.sh .claude/hooks/selftest.sh scripts/test-stop-gate.sh scripts/test-check-ui-evidence.sh \
+    scripts/test-check-harness.sh; do
+    if "$c" >"$tmp/out" 2>&1; then pass "$c ($(tail -n 1 "$tmp/out"))"; else
+      fail "$c: $(grep -v '^  ok ' "$tmp/out" | tail -n 15)"
+    fi
+  done
 }
 
 init_lang() {

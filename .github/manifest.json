@@ -1,6 +1,6 @@
 {
 	"source": "https://harness-engineering.camguide.app",
-	"verified": "2026-12-02",
+	"verified": "2026-12-04",
 	"files": [
 		{
 			"path": "CLAUDE.md",
@@ -96,6 +96,15 @@
 			}
 		},
 		{
+			"path": ".claude/rules/lessons-learned.md",
+			"part": 13,
+			"level": "beginner",
+			"when": {
+				"en": "From the first mistake: one short line per rule learned, with what enforces it (automated: hook|selftest|test|ci|no). Always loaded, so keep it small; the story goes in docs/lessons.md.",
+				"vi": "Từ lỗi đầu tiên: mỗi luật rút ra một dòng ngắn, kèm cái gì thực thi nó (automated: hook|selftest|test|ci|no). Luôn được nạp nên giữ nhỏ; câu chuyện đầy đủ ghi ở docs/lessons.md."
+			}
+		},
+		{
 			"path": ".claude/hooks/session-start.sh",
 			"part": 6,
 			"level": "beginner",
@@ -141,6 +150,51 @@
 			}
 		},
 		{
+			"path": ".claude/hooks/lib/require-jq.sh",
+			"part": 6,
+			"level": "advanced",
+			"when": {
+				"en": "Sourced by every hook that reads JSON with jq: without jq the hook blocks (fails closed) instead of letting everything through.",
+				"vi": "Mọi hook đọc JSON bằng jq đều nạp file này: thiếu jq thì hook chặn (fail closed) thay vì cho qua tất cả."
+			}
+		},
+		{
+			"path": ".claude/hooks/lib/shell-words.sh",
+			"part": 6,
+			"level": "advanced",
+			"when": {
+				"en": "Sourced by block-dangerous.sh: reads a command the way the shell does (quotes, backslashes, braces, ; | && segments), so quoting can't hide a secret file name.",
+				"vi": "block-dangerous.sh nạp file này: đọc lệnh như shell đọc (dấu nháy, gạch chéo ngược, ngoặc nhọn, các đoạn ; | &&), để dấu nháy không giấu được tên file bí mật."
+			}
+		},
+		{
+			"path": ".claude/hooks/selftest.sh",
+			"part": 6,
+			"level": "advanced",
+			"when": {
+				"en": "As soon as you have more than one hook: runs every case in selftest.cases with fake input, locally and in CI.",
+				"vi": "Khi có từ hai hook trở lên: chạy mọi ca trong selftest.cases với input giả, ở máy và trong CI."
+			}
+		},
+		{
+			"path": ".claude/hooks/selftest.cases",
+			"part": 6,
+			"level": "advanced",
+			"when": {
+				"en": "Every hook change adds a blocked case and a safe look-alike here, so a broken guard can't merge.",
+				"vi": "Mỗi lần sửa hook thì thêm một ca bị chặn và một ca giống mà an toàn vào đây, để guard hỏng không merge được."
+			}
+		},
+		{
+			"path": "scripts/test-stop-gate.sh",
+			"part": 6,
+			"level": "advanced",
+			"when": {
+				"en": "Several agents or worktrees on one repo: proves the stop gate looks only at this branch's changes and handles paths with spaces.",
+				"vi": "Nhiều agent hoặc worktree trên một repo: chứng minh stop gate chỉ xét thay đổi của nhánh này và xử lý được đường dẫn có dấu cách."
+			}
+		},
+		{
 			"path": ".claude/skills/add-scenario/SKILL.md",
 			"part": 7,
 			"level": "advanced",
@@ -177,12 +231,21 @@
 			}
 		},
 		{
+			"path": ".claude/skills/feature/SKILL.md",
+			"part": 7,
+			"level": "advanced",
+			"when": {
+				"en": "Changes that span several files: planner → one task at a time → reviewer → qa-evidence, in one branch and one worktree.",
+				"vi": "Thay đổi trải nhiều file: planner → làm từng task một → reviewer → qa-evidence, trong một nhánh và một worktree."
+			}
+		},
+		{
 			"path": ".claude/agents/planner.md",
 			"part": 8,
 			"level": "advanced",
 			"when": {
-				"en": "Work over 30 minutes or touching many directories: plan before coding.",
-				"vi": "Việc trên 30 phút hoặc chạm nhiều thư mục: lập plan trước khi code."
+				"en": "Work over 30 minutes or touching many directories: a read-only plan before coding (you save it in docs/plans/).",
+				"vi": "Việc trên 30 phút hoặc chạm nhiều thư mục: lập plan chỉ đọc trước khi code (bạn lưu vào docs/plans/)."
 			}
 		},
 		{
@@ -190,8 +253,35 @@
 			"part": 8,
 			"level": "advanced",
 			"when": {
-				"en": "Pairs with planner: does one milestone at a time with TDD in its own context.",
-				"vi": "Đi cùng planner: làm từng mốc theo TDD trong context riêng."
+				"en": "Pairs with planner: does one task at a time with TDD on a strong model; never two implementers in one worktree.",
+				"vi": "Đi cùng planner: làm từng task một theo TDD bằng model mạnh; không bao giờ hai implementer trong một worktree."
+			}
+		},
+		{
+			"path": ".claude/agents/reviewer.md",
+			"part": 8,
+			"level": "advanced",
+			"when": {
+				"en": "Before every PR: a read-only review of the branch diff with docs/review-checklist.md, on a strong model.",
+				"vi": "Trước mỗi PR: review chỉ đọc diff của nhánh theo docs/review-checklist.md, bằng model mạnh."
+			}
+		},
+		{
+			"path": ".claude/agents/qa-evidence.md",
+			"part": 8,
+			"level": "advanced",
+			"when": {
+				"en": "The last step of /feature: maps each acceptance criterion to real evidence and screenshots for the PR body.",
+				"vi": "Bước cuối của /feature: đối chiếu từng tiêu chí nghiệm thu với bằng chứng thật và ảnh chụp cho mô tả PR."
+			}
+		},
+		{
+			"path": "docs/review-checklist.md",
+			"part": 8,
+			"level": "advanced",
+			"when": {
+				"en": "One checklist for the reviewer subagent and for humans on the PR, so both check the same things.",
+				"vi": "Một checklist chung cho subagent reviewer và cho người review PR, để hai bên kiểm cùng một thứ."
 			}
 		},
 		{
@@ -235,8 +325,8 @@
 			"part": 9,
 			"level": "advanced",
 			"when": {
-				"en": "When the agent needs to see the chat UI (Playwright) or sample data (Postgres, read-only user). Set DEV_DATABASE_URL in the environment, never in the file.",
-				"vi": "Khi agent cần xem giao diện chat (Playwright) hoặc dữ liệu mẫu (Postgres, user chỉ đọc). Đặt DEV_DATABASE_URL trong môi trường, không ghi vào file."
+				"en": "When the agent needs sample data (Postgres, read-only user). Set DEV_DATABASE_URL in the environment, never in the file. A server only one subagent needs goes in that agent's mcpServers.",
+				"vi": "Khi agent cần dữ liệu mẫu (Postgres, user chỉ đọc). Đặt DEV_DATABASE_URL trong môi trường, không ghi vào file. Server chỉ một subagent cần thì khai trong mcpServers của agent đó."
 			}
 		},
 		{
@@ -246,6 +336,24 @@
 			"when": {
 				"en": "Day one: one command that defines \"done\" for hooks, CI and humans.",
 				"vi": "Ngày đầu tiên: một lệnh định nghĩa \"xong\" cho hook, CI và con người."
+			}
+		},
+		{
+			"path": "scripts/check-harness.sh",
+			"part": 10,
+			"level": "advanced",
+			"when": {
+				"en": "Once the harness has hooks and agents: checks the harness itself (model rules, context ≤ 20 KB, lessons format, secrets, CI parity).",
+				"vi": "Khi harness đã có hook và agent: kiểm chính harness (luật model, context ≤ 20 KB, định dạng lessons, bí mật, CI khớp local)."
+			}
+		},
+		{
+			"path": "scripts/test-check-harness.sh",
+			"part": 10,
+			"level": "advanced",
+			"when": {
+				"en": "Pairs with check-harness.sh: breaks one rule at a time in a copy and expects a failure, so no check can be weakened silently.",
+				"vi": "Đi cùng check-harness.sh: phá từng luật trong một bản sao và chờ báo lỗi, để không check nào bị nới lỏng âm thầm."
 			}
 		},
 		{
@@ -271,8 +379,8 @@
 			"part": 13,
 			"level": "beginner",
 			"when": {
-				"en": "From the first mistake: one line per mistake, with a guard against it coming back.",
-				"vi": "Từ lỗi đầu tiên: mỗi lỗi một dòng, kèm chốt chống tái phát."
+				"en": "From the first mistake: the full story of each mistake and its guard. Not loaded every session; the one-line rule goes in .claude/rules/lessons-learned.md.",
+				"vi": "Từ lỗi đầu tiên: câu chuyện đầy đủ của từng lỗi và chốt chống tái phát. Không nạp mỗi phiên; luật một dòng ghi ở .claude/rules/lessons-learned.md."
 			}
 		},
 		{
@@ -291,6 +399,42 @@
 			"when": {
 				"en": "As soon as you have verify.sh: local hooks can be switched off, CI can't.",
 				"vi": "Ngay khi có verify.sh: hook ở máy có thể bị tắt, CI thì không."
+			}
+		},
+		{
+			"path": ".github/workflows/ui-evidence.yml",
+			"part": 15,
+			"level": "advanced",
+			"when": {
+				"en": "Projects with a UI: a PR that touches UI files must show a screenshot, or carry the label no-visual-change.",
+				"vi": "Dự án có giao diện: PR chạm file giao diện phải có ảnh chụp, hoặc gắn nhãn no-visual-change."
+			}
+		},
+		{
+			"path": "scripts/check-ui-evidence.sh",
+			"part": 15,
+			"level": "advanced",
+			"when": {
+				"en": "Used by ui-evidence.yml: set UI_GLOBS to your UI paths.",
+				"vi": "Dùng bởi ui-evidence.yml: đặt UI_GLOBS thành các đường dẫn giao diện của bạn."
+			}
+		},
+		{
+			"path": "scripts/test-check-ui-evidence.sh",
+			"part": 15,
+			"level": "advanced",
+			"when": {
+				"en": "Pairs with check-ui-evidence.sh: fake file lists, PR bodies and labels with the expected result.",
+				"vi": "Đi cùng check-ui-evidence.sh: danh sách file, mô tả PR và nhãn giả kèm kết quả mong đợi."
+			}
+		},
+		{
+			"path": ".github/required-checks.txt",
+			"part": 15,
+			"level": "advanced",
+			"when": {
+				"en": "When main has branch protection: the job names it requires; check-harness.sh fails if a job is renamed without updating it.",
+				"vi": "Khi main có branch protection: tên các job bắt buộc; check-harness.sh báo lỗi nếu đổi tên job mà không cập nhật file này."
 			}
 		},
 		{

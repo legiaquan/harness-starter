@@ -44,6 +44,21 @@ else
   skip "shellcheck not installed"
 fi
 
+step "Harness (invariants, hook self-test, stop gate, ui-evidence check)"
+# The same harness checks as the CI job "harness": local "done" and CI "done" mean the same thing.
+# The mutation test of check-harness.sh is slower and only runs in the full run (CI).
+harness_checks=(scripts/check-harness.sh .claude/hooks/selftest.sh scripts/test-stop-gate.sh scripts/test-check-ui-evidence.sh)
+$quick || harness_checks+=(scripts/test-check-harness.sh)
+for t in "${harness_checks[@]}"; do
+  [ -x "$t" ] || continue
+  out=$("$t" 2>&1) || {
+    printf '%s\n' "$out" | grep -v '^  ok ' >&2
+    echo "$t failed" >&2
+    exit 1
+  }
+  printf '    %s\n' "$(printf '%s\n' "$out" | tail -n 1)"
+done
+
 step "Tests (pytest)"
 if [ -d tests ]; then
   pytest -q

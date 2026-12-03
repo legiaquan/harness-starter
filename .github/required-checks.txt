@@ -1,0 +1,6 @@
+# Check names that branch protection on main requires (Settings → Branches, or a ruleset), one per line.
+# scripts/check-harness.sh fails unless each is the `name:` of exactly one job in .github/workflows/ci.yml.
+# Renaming a job: update branch protection and this file in the same change, or every PR stays blocked.
+# Check what GitHub really enforces: gh api repos/<owner>/<repo>/branches/main/protection --jq '.required_status_checks.contexts'
+Harness (hook self-test, invariants, shellcheck)
+Verify (scripts/verify.sh)

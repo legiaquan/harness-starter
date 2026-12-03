@@ -1,0 +1,39 @@
+# .github/workflows/ui-evidence.yml — a PR that changes UI must show a screenshot in its body, or carry the label
+# no-visual-change. Its own workflow (not ci.yml), so editing the PR body or labels re-runs only this cheap check.
+# The logic lives in scripts/check-ui-evidence.sh (UI paths in its CONFIG; tested by scripts/test-check-ui-evidence.sh).
+name: ui-evidence
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ui-evidence:
+    name: UI evidence (screenshots for UI changes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Body and labels go through env, never straight into the script (no expression injection from PR text).
+      - name: UI changes need a screenshot in the PR body
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/changed.txt"
+          printf '%s\n' "$PR_BODY" > "$RUNNER_TEMP/body.md"
+          scripts/check-ui-evidence.sh "$RUNNER_TEMP/changed.txt" "$RUNNER_TEMP/body.md" "$PR_LABELS"

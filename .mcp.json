@@ -1,9 +1,5 @@
 {
   "mcpServers": {
-    "playwright": {
-      "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest", "--headless"]
-    },
     "postgres-readonly": {
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-postgres", "${DEV_DATABASE_URL}"]
