@@ -26,6 +26,7 @@ case "$base" in
   .env.example | .env.sample | .env.template) ;;
   .env | .env.*) block "secrets file, use .env.example to record variable names" ;;
   *.pem | *.key | *.p12 | *.pfx | *.jks | *.keystore | id_rsa | id_dsa | id_ecdsa | id_ed25519) block "private key" ;;
+  .npmrc) block "registry config with auth tokens, use .npmrc.example for the settings" ;;
 esac
 
 case "$rel" in

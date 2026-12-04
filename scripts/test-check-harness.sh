@@ -85,7 +85,7 @@ check 1 "tmp-writer.md can write .* 'model: inherit'" "new agent with tools: * a
   "printf -- '---\\nname: tmp-writer\\ndescription: x\\ntools: \"*\"\\nmodel: inherit\\nmaxTurns: 5\\n---\\nBLOCKED: q\\n' > .claude/agents/tmp-writer.md"
 check 1 "reviewer.md has no 'tools:'" "agent without tools" "edit 's/^tools:.*\\n//m' .claude/agents/reviewer.md"
 check 1 'does not state the output contract' "agent without BLOCKED contract" "edit 's/BLOCKED:/STOPPED:/g' .claude/agents/scout.md"
-check 1 "eval-runner.md has no 'maxTurns" "agent without maxTurns" "edit 's/^maxTurns:.*\\n//m' .claude/agents/eval-runner.md"
+check 1 "qa-evidence.md has no 'maxTurns" "agent without maxTurns" "edit 's/^maxTurns:.*\\n//m' .claude/agents/qa-evidence.md"
 check 1 'has web tools .*lethal trifecta' "writer with WebFetch" "edit 's/^(tools: Read, Grep, Glob, Edit, Write, Bash)/\$1, WebFetch/m' .claude/agents/implementer.md"
 check 1 "uses MCP server 'slack' .*lethal trifecta" "writer with an untrusted MCP server" \
   "edit 's/^(tools: Read, Grep, Glob, Edit, Write, Bash, mcp__context7__\\*)/\$1, mcp__slack__*/m; s/^(mcpServers:\\n)/\$1  - slack\\n/m' .claude/agents/implementer.md"

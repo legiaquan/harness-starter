@@ -445,6 +445,828 @@
 				"en": "When the agent runs unattended for long or with permission prompts bypassed: run it in a container.",
 				"vi": "Khi cho agent chạy tự động lâu hoặc dùng chế độ bỏ qua hỏi quyền: chạy trong container."
 			}
+		},
+		{
+			"path": "orchestrator/README.md",
+			"part": 2,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Teams where coordinator bots dispatch work to worker agents and a review bot gates the merge: what the orchestrator profile adds and how to apply it.",
+				"vi": "Team có bot điều phối giao việc cho worker agent và bot review chặn merge: profile orchestrator thêm gì và cách áp dụng."
+			}
+		},
+		{
+			"path": "orchestrator/apply.sh",
+			"part": 2,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Adds the orchestrator profile on top of the standalone harness (hook, settings, selftest cases, AGENTS.md block). Idempotent: a second run changes nothing.",
+				"vi": "Thêm profile orchestrator lên trên harness standalone (hook, settings, ca selftest, khối AGENTS.md). Chạy lại không đổi gì."
+			}
+		},
+		{
+			"path": "orchestrator/AGENTS.orchestrator.md",
+			"part": 2,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The worker contract apply.sh puts into AGENTS.md: BLOCKED back to the dispatching bot, done = harness gate, branch protection is the merge gate.",
+				"vi": "Hợp đồng worker mà apply.sh ghi vào AGENTS.md: BLOCKED gửi về bot giao việc, xong = cổng harness, branch protection là cổng merge."
+			}
+		},
+		{
+			"path": "orchestrator/.claude/hooks/gh-comment-guard.sh",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Several bots post on the same repo: every PR title, comment and review must start with the author's bot prefix (configurable list).",
+				"vi": "Nhiều bot cùng đăng trên một repo: mọi tiêu đề PR, comment và review phải bắt đầu bằng prefix của bot viết (danh sách cấu hình được)."
+			}
+		},
+		{
+			"path": "orchestrator/.claude/hooks/lib/gh_comment_guard.py",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Used by gh-comment-guard.sh: reads gh pr/issue/api commands like the shell does (needs python3; without it the guard blocks).",
+				"vi": "gh-comment-guard.sh dùng file này: đọc lệnh gh pr/issue/api như shell đọc (cần python3; thiếu thì guard chặn)."
+			}
+		},
+		{
+			"path": "orchestrator/.claude/hooks/selftest.orchestrator.cases",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The guard's 87 selftest cases; apply.sh merges them into .claude/hooks/selftest.cases with your first prefix.",
+				"vi": "87 ca selftest của guard; apply.sh gộp vào .claude/hooks/selftest.cases với prefix đầu tiên của bạn."
+			}
+		},
+		{
+			"path": "orchestrator/.claude/hooks/fixtures/gh-api-no-prefix.json",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file).",
+				"vi": "Dữ liệu giả cho một ca selftest của gh-comment-guard (body, review hoặc truy vấn GraphQL đọc từ file)."
+			}
+		},
+		{
+			"path": "orchestrator/.claude/hooks/fixtures/gh-api-ok.json",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file).",
+				"vi": "Dữ liệu giả cho một ca selftest của gh-comment-guard (body, review hoặc truy vấn GraphQL đọc từ file)."
+			}
+		},
+		{
+			"path": "orchestrator/.claude/hooks/fixtures/gh-body-no-prefix.md",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file).",
+				"vi": "Dữ liệu giả cho một ca selftest của gh-comment-guard (body, review hoặc truy vấn GraphQL đọc từ file)."
+			}
+		},
+		{
+			"path": "orchestrator/.claude/hooks/fixtures/gh-body-ok.md",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file).",
+				"vi": "Dữ liệu giả cho một ca selftest của gh-comment-guard (body, review hoặc truy vấn GraphQL đọc từ file)."
+			}
+		},
+		{
+			"path": "orchestrator/.claude/hooks/fixtures/gh-graphql-addcomment.graphql",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file).",
+				"vi": "Dữ liệu giả cho một ca selftest của gh-comment-guard (body, review hoặc truy vấn GraphQL đọc từ file)."
+			}
+		},
+		{
+			"path": "orchestrator/.claude/hooks/fixtures/gh-graphql-addcomment.json",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file).",
+				"vi": "Dữ liệu giả cho một ca selftest của gh-comment-guard (body, review hoặc truy vấn GraphQL đọc từ file)."
+			}
+		},
+		{
+			"path": "orchestrator/.claude/hooks/fixtures/gh-graphql-query.graphql",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file).",
+				"vi": "Dữ liệu giả cho một ca selftest của gh-comment-guard (body, review hoặc truy vấn GraphQL đọc từ file)."
+			}
+		}
+	],
+	"conditions": {
+		"llm": {
+			"en": "The product calls an LLM.",
+			"vi": "Sản phẩm có gọi LLM."
+		},
+		"active": {
+			"en": "The repo gets commits every week.",
+			"vi": "Repo có commit mỗi tuần."
+		},
+		"profile=orchestrator": {
+			"en": "The orchestrator profile is applied (bots dispatch work and a review bot gates the merge).",
+			"vi": "Đã áp profile orchestrator (bot giao việc và bot review chặn merge)."
+		}
+	},
+	"groups": {
+		"context": {
+			"en": "Context",
+			"vi": "Ngữ cảnh"
+		},
+		"permissions": {
+			"en": "Permissions",
+			"vi": "Quyền"
+		},
+		"guard-feedback": {
+			"en": "Guards and feedback",
+			"vi": "Chặn và phản hồi"
+		},
+		"roles": {
+			"en": "Roles",
+			"vi": "Vai trò"
+		},
+		"done-gate": {
+			"en": "Done gate",
+			"vi": "Cổng xong"
+		},
+		"memory": {
+			"en": "Memory",
+			"vi": "Bộ nhớ"
+		},
+		"measure": {
+			"en": "Measurement",
+			"vi": "Đo"
+		},
+		"outside-repo": {
+			"en": "Outside the repo",
+			"vi": "Ngoài repo"
+		},
+		"environment": {
+			"en": "Environment",
+			"vi": "Môi trường"
+		}
+	},
+	"parts": [
+		{
+			"part": 1,
+			"id": "claude-md",
+			"title": {
+				"en": "CLAUDE.md",
+				"vi": "CLAUDE.md"
+			},
+			"group": "context",
+			"level": "required",
+			"detect": {
+				"paths": [
+					"CLAUDE.md"
+				]
+			},
+			"why": {
+				"en": "The entry point Claude Code reads every session: build/test commands, surprises, and the @AGENTS.md import.",
+				"vi": "Điểm vào Claude Code đọc mỗi phiên: lệnh build/test, điều bất ngờ và dòng @AGENTS.md."
+			},
+			"fix": {
+				"en": "Create a short CLAUDE.md with an @AGENTS.md line, keeping always-loaded context under 20 KB.",
+				"vi": "Tạo CLAUDE.md ngắn có dòng @AGENTS.md, giữ ngữ cảnh luôn nạp dưới 20 KB."
+			},
+			"link": "https://harness-engineering.camguide.app/04-context/#44-five-context-management-techniques"
+		},
+		{
+			"part": 2,
+			"id": "agents-md",
+			"title": {
+				"en": "AGENTS.md",
+				"vi": "AGENTS.md"
+			},
+			"group": "context",
+			"level": "required",
+			"detect": {
+				"paths": [
+					"AGENTS.md"
+				],
+				"imported_by": "CLAUDE.md"
+			},
+			"why": {
+				"en": "One source of rules for every agent (Claude, Codex, Cursor, Antigravity): allowed, ask first, forbidden, gates.",
+				"vi": "Một nguồn luật cho mọi agent (Claude, Codex, Cursor, Antigravity): được làm, phải hỏi, cấm, cổng kiểm."
+			},
+			"fix": {
+				"en": "Create AGENTS.md from template 2 and import it from CLAUDE.md with an @AGENTS.md line.",
+				"vi": "Tạo AGENTS.md theo mẫu 2 và import nó từ CLAUDE.md bằng dòng @AGENTS.md."
+			},
+			"link": "https://harness-engineering.camguide.app/02-guide-then-check/#28-how-to-decide-where-a-rule-belongs"
+		},
+		{
+			"part": 3,
+			"id": "settings",
+			"title": {
+				"en": "settings.json · permissions",
+				"vi": "settings.json · quyền"
+			},
+			"group": "permissions",
+			"level": "required",
+			"detect": {
+				"paths": [
+					".claude/settings.json"
+				],
+				"json": [
+					"permissions.allow",
+					"permissions.deny"
+				]
+			},
+			"why": {
+				"en": "The allow, ask and deny lists are the first layer, before any hook runs.",
+				"vi": "Danh sách lệnh được làm, phải hỏi, bị cấm là lớp chặn đầu tiên, trước cả hook."
+			},
+			"fix": {
+				"en": "Use the full settings template: allow the test and lint commands, deny Read(./.env), ask before a push.",
+				"vi": "Dùng mẫu settings đầy đủ: allow lệnh test và lint, deny Read(./.env), hỏi trước khi push."
+			},
+			"link": "https://harness-engineering.camguide.app/07-permissions-tools-sandbox/#74-permissions-three-zones"
+		},
+		{
+			"part": 4,
+			"id": "settings-local",
+			"title": {
+				"en": "settings.local.json",
+				"vi": "settings.local.json"
+			},
+			"group": "permissions",
+			"level": "optional",
+			"detect": {
+				"gitignore": [
+					".claude/settings.local.json"
+				]
+			},
+			"why": {
+				"en": "Per-person settings that must never be committed.",
+				"vi": "Cấu hình riêng từng người, không bao giờ commit."
+			},
+			"fix": {
+				"en": "Add .claude/settings.local.json to .gitignore.",
+				"vi": "Thêm .claude/settings.local.json vào .gitignore."
+			},
+			"link": "https://harness-engineering.camguide.app/07-permissions-tools-sandbox/#74-permissions-three-zones"
+		},
+		{
+			"part": 5,
+			"id": "rules",
+			"title": {
+				"en": "Path-scoped rules",
+				"vi": "Rules theo vùng"
+			},
+			"group": "context",
+			"level": "recommended",
+			"detect": {
+				"paths": [
+					".claude/rules/*.md"
+				]
+			},
+			"why": {
+				"en": "Rules that load only when the agent works in their area (paths:) keep the context small.",
+				"vi": "Luật chỉ nạp khi agent sửa đúng vùng code (paths:) giữ ngữ cảnh gọn."
+			},
+			"fix": {
+				"en": "Split area rules into .claude/rules/*.md with a paths: frontmatter, each under 6 KB.",
+				"vi": "Tách luật theo vùng vào .claude/rules/*.md có frontmatter paths:, mỗi file dưới 6 KB."
+			},
+			"link": "https://harness-engineering.camguide.app/04-context/#44-five-context-management-techniques"
+		},
+		{
+			"part": 6,
+			"id": "hooks",
+			"title": {
+				"en": "Hooks",
+				"vi": "Hooks"
+			},
+			"group": "guard-feedback",
+			"level": "required",
+			"detect": {
+				"hooks": [
+					{
+						"slot": "session-start",
+						"event": "SessionStart"
+					},
+					{
+						"slot": "pre-bash",
+						"event": "PreToolUse",
+						"matcher": "Bash"
+					},
+					{
+						"slot": "pre-edit",
+						"event": "PreToolUse",
+						"matcher": "Edit|Write"
+					},
+					{
+						"slot": "post-edit",
+						"event": "PostToolUse"
+					},
+					{
+						"slot": "stop",
+						"event": "Stop"
+					}
+				],
+				"required_slots": [
+					"pre-bash",
+					"stop"
+				]
+			},
+			"why": {
+				"en": "Hooks block a wrong command as it runs and keep the agent working while its checks are red; the Bash guard and the stop gate are required.",
+				"vi": "Hook chặn lệnh sai ngay lúc chạy và không cho agent dừng khi kiểm tra còn đỏ; bắt buộc có chặn Bash và stop-gate."
+			},
+			"fix": {
+				"en": "Run harness-setup in upgrade mode to add block-dangerous, protect-files, lint-on-edit, session-start and stop-gate with their selftest.",
+				"vi": "Chạy harness-setup chế độ upgrade để thêm block-dangerous, protect-files, lint-on-edit, session-start, stop-gate kèm selftest."
+			},
+			"link": "https://harness-engineering.camguide.app/02-guide-then-check/#27-which-hooks-are-feedforward-and-which-are-feedback"
+		},
+		{
+			"part": 7,
+			"id": "skills",
+			"title": {
+				"en": "Skills",
+				"vi": "Skills"
+			},
+			"group": "roles",
+			"level": "recommended",
+			"detect": {
+				"paths": [
+					".claude/skills/*/SKILL.md"
+				]
+			},
+			"why": {
+				"en": "Repeated procedures (feature, fix-from-lesson) packaged as commands load only when used.",
+				"vi": "Quy trình lặp lại (feature, fix-from-lesson) gói thành lệnh, chỉ nạp khi dùng."
+			},
+			"fix": {
+				"en": "Add the feature and fix-from-lesson skills from template 7.",
+				"vi": "Thêm skill feature và fix-from-lesson từ mẫu 7."
+			},
+			"link": "https://harness-engineering.camguide.app/04-context/#44-five-context-management-techniques"
+		},
+		{
+			"part": 8,
+			"id": "subagents",
+			"title": {
+				"en": "Subagents",
+				"vi": "Subagents"
+			},
+			"group": "roles",
+			"level": "recommended",
+			"detect": {
+				"paths": [
+					".claude/agents/*.md"
+				]
+			},
+			"why": {
+				"en": "Roles with their own tools and model: planner, implementer, reviewer, qa-evidence.",
+				"vi": "Vai riêng với công cụ và model riêng: planner, implementer, reviewer, qa-evidence."
+			},
+			"fix": {
+				"en": "Add a read-only reviewer and an implementer on opus from template 8, each with maxTurns.",
+				"vi": "Thêm reviewer chỉ đọc và implementer dùng opus từ mẫu 8, mỗi agent có maxTurns."
+			},
+			"link": "https://harness-engineering.camguide.app/05-multi-agent/#54-the-handoff-contract-6-parts"
+		},
+		{
+			"part": 9,
+			"id": "mcp",
+			"title": {
+				"en": ".mcp.json",
+				"vi": ".mcp.json"
+			},
+			"group": "permissions",
+			"level": "optional",
+			"detect": {
+				"paths": [
+					".mcp.json"
+				]
+			},
+			"why": {
+				"en": "MCP servers the whole team shares, with secrets passed through environment variables.",
+				"vi": "MCP dùng chung cho cả team, secret qua biến môi trường."
+			},
+			"fix": {
+				"en": "Add it only when the whole team needs a server; a server one agent needs goes in that agent's mcpServers.",
+				"vi": "Chỉ thêm khi cả team cần; server chỉ một agent cần thì khai trong mcpServers của agent đó."
+			},
+			"link": "https://harness-engineering.camguide.app/07-permissions-tools-sandbox/#73-the-lethal-trifecta"
+		},
+		{
+			"part": 10,
+			"id": "done-gate",
+			"title": {
+				"en": "Done gate (verify / check-all)",
+				"vi": "Cổng xong (verify / check-all)"
+			},
+			"group": "done-gate",
+			"level": "required",
+			"detect": {
+				"paths": [
+					"scripts/verify.sh",
+					"scripts/check-all.sh",
+					"scripts/check.sh"
+				]
+			},
+			"why": {
+				"en": "One command defines done (lint, types, tests) and the stop gate, CI and people all run it.",
+				"vi": "Một lệnh định nghĩa xong (lint, type, test) và stop-gate, CI, con người cùng gọi nó."
+			},
+			"fix": {
+				"en": "Create scripts/verify.sh from the template for your stack and call it from the stop gate and CI.",
+				"vi": "Tạo scripts/verify.sh theo mẫu của stack và gọi nó từ stop-gate và CI."
+			},
+			"link": "https://harness-engineering.camguide.app/09-ground-truths/#94-dont-trust-done"
+		},
+		{
+			"part": 11,
+			"id": "plans",
+			"title": {
+				"en": "Plans",
+				"vi": "Plans"
+			},
+			"group": "memory",
+			"level": "recommended",
+			"detect": {
+				"paths": [
+					"docs/plans",
+					"docs/superpowers/plans",
+					"plans"
+				]
+			},
+			"why": {
+				"en": "A plan with checkable done criteria before big work keeps multi-session work on track.",
+				"vi": "Kế hoạch có tiêu chí kiểm được trước việc lớn giữ việc nhiều phiên đi đúng hướng."
+			},
+			"fix": {
+				"en": "Add docs/plans/000-template.md and write a plan before work longer than 30 minutes.",
+				"vi": "Thêm docs/plans/000-template.md và viết plan trước việc dài hơn 30 phút."
+			},
+			"link": "https://harness-engineering.camguide.app/09-ground-truths/#96-big-tasks-get-a-plan-before-code"
+		},
+		{
+			"part": 12,
+			"id": "progress",
+			"title": {
+				"en": "Progress",
+				"vi": "Progress"
+			},
+			"group": "memory",
+			"level": "optional",
+			"detect": {
+				"paths": [
+					"docs/progress.md"
+				]
+			},
+			"why": {
+				"en": "Records where work stopped so the next session starts from there; with the orchestrator profile the coordinator's item plays this role.",
+				"vi": "Ghi chỗ đang dừng cho phiên sau; với profile orchestrator, item của bot điều phối làm việc này."
+			},
+			"fix": {
+				"en": "Add docs/progress.md and the session-start hook that prints it.",
+				"vi": "Thêm docs/progress.md và hook session-start in nó ra."
+			},
+			"link": "https://harness-engineering.camguide.app/04-context/#44-five-context-management-techniques"
+		},
+		{
+			"part": 13,
+			"id": "lessons",
+			"title": {
+				"en": "Lessons (the ratchet)",
+				"vi": "Lessons (bánh cóc)"
+			},
+			"group": "memory",
+			"level": "required",
+			"detect": {
+				"paths": [
+					".claude/rules/lessons-learned.md",
+					"docs/lessons.md",
+					"docs/lessons/*.md"
+				]
+			},
+			"why": {
+				"en": "Every real mistake becomes a rule with what enforces it, so it does not happen twice.",
+				"vi": "Mỗi lỗi thật thành một luật kèm cái gì thực thi nó, để không lặp lại."
+			},
+			"fix": {
+				"en": "Create .claude/rules/lessons-learned.md with '- date · rule · automated: hook|selftest|test|ci|no' lines and docs/lessons.md for the stories.",
+				"vi": "Tạo .claude/rules/lessons-learned.md với dòng '- ngày · luật · automated: hook|selftest|test|ci|no' và docs/lessons.md cho câu chuyện."
+			},
+			"link": "https://harness-engineering.camguide.app/03-ratchet/#33-the-ratchet-loop-7-steps"
+		},
+		{
+			"part": 14,
+			"id": "evals",
+			"title": {
+				"en": "Evals",
+				"vi": "Evals"
+			},
+			"group": "measure",
+			"level": "optional",
+			"required_if": [
+				"llm"
+			],
+			"detect": {
+				"paths": [
+					"evals",
+					"eval",
+					"promptfooconfig.yaml"
+				]
+			},
+			"why": {
+				"en": "Measures the quality of LLM output with a golden set, pass^k and an LLM judge.",
+				"vi": "Đo chất lượng đầu ra của LLM bằng golden set, pass^k và LLM-judge."
+			},
+			"fix": {
+				"en": "Add evals/ from template 14 and turn every real bad answer into a case.",
+				"vi": "Thêm evals/ theo mẫu 14 và biến mỗi câu trả lời sai thật thành một case."
+			},
+			"link": "https://harness-engineering.camguide.app/10-evals-in-depth/#103-the-golden-set"
+		},
+		{
+			"part": 15,
+			"id": "ci",
+			"title": {
+				"en": "CI",
+				"vi": "CI"
+			},
+			"group": "outside-repo",
+			"level": "required",
+			"detect": {
+				"paths": [
+					".github/workflows/*.yml",
+					".github/workflows/*.yaml",
+					".gitlab-ci.yml"
+				]
+			},
+			"why": {
+				"en": "CI reruns the done gate on every PR, because local hooks can be switched off.",
+				"vi": "CI chạy lại cổng xong trên mọi PR, vì hook ở máy có thể bị tắt."
+			},
+			"fix": {
+				"en": "Add .github/workflows/ci.yml that runs scripts/verify.sh, the selftest and check-harness.",
+				"vi": "Thêm .github/workflows/ci.yml chạy scripts/verify.sh, selftest và check-harness."
+			},
+			"link": "https://harness-engineering.camguide.app/02-guide-then-check/#25-the-earlier-the-check-the-cheaper-shift-left"
+		},
+		{
+			"part": 16,
+			"id": "devcontainer",
+			"title": {
+				"en": "Dev container",
+				"vi": "Devcontainer"
+			},
+			"group": "environment",
+			"level": "optional",
+			"detect": {
+				"paths": [
+					".devcontainer/devcontainer.json",
+					".devcontainer"
+				]
+			},
+			"why": {
+				"en": "The same sandboxed environment for people and agents, needed when an agent runs unattended.",
+				"vi": "Môi trường giống nhau và có giới hạn cho người và agent, cần khi agent chạy tự động."
+			},
+			"fix": {
+				"en": "Add .devcontainer/devcontainer.json from template 16 before running an agent unattended.",
+				"vi": "Thêm .devcontainer/devcontainer.json theo mẫu 16 trước khi cho agent chạy tự động."
+			},
+			"link": "https://harness-engineering.camguide.app/07-permissions-tools-sandbox/#78-sandbox-limit-the-damage"
+		},
+		{
+			"part": 17,
+			"id": "branch-protection",
+			"title": {
+				"en": "Branch protection on main",
+				"vi": "Bảo vệ nhánh main"
+			},
+			"group": "outside-repo",
+			"level": "recommended",
+			"required_if": [
+				"active",
+				"profile=orchestrator"
+			],
+			"detect": {
+				"github": "branch-protection",
+				"paths": [
+					".github/required-checks.txt"
+				]
+			},
+			"why": {
+				"en": "Nothing merges while CI is red and nobody force-pushes main.",
+				"vi": "Không merge được khi CI đỏ và không ai force-push main."
+			},
+			"fix": {
+				"en": "Turn on branch protection with the job names in .github/required-checks.txt (admin step), then check it with gh api.",
+				"vi": "Bật branch protection với tên job trong .github/required-checks.txt (cần quyền admin), rồi kiểm bằng gh api."
+			},
+			"link": "https://harness-engineering.camguide.app/03-ratchet/#34-the-constraint-scale-from-weak-to-strong"
+		},
+		{
+			"part": 18,
+			"id": "review-gate",
+			"title": {
+				"en": "Review gate (required review check)",
+				"vi": "Cổng review (check review bắt buộc)"
+			},
+			"group": "outside-repo",
+			"level": "optional",
+			"required_if": [
+				"profile=orchestrator"
+			],
+			"detect": {
+				"github": "required-check",
+				"match": "review"
+			},
+			"why": {
+				"en": "A PR merges only after a reviewer, human or bot, approved that exact commit.",
+				"vi": "PR chỉ merge sau khi người hoặc bot review đã duyệt đúng commit đó."
+			},
+			"fix": {
+				"en": "Add the review bot's status check to the required checks of main.",
+				"vi": "Thêm status check của bot review vào required checks của main."
+			},
+			"link": "https://harness-engineering.camguide.app/09-ground-truths/#910-read-agent-code-like-a-new-colleagues-code"
+		}
+	],
+	"lifecycle": [
+		{
+			"step": 1,
+			"title": {
+				"en": "Session start",
+				"vi": "Khởi động"
+			},
+			"kind": "SessionStart",
+			"from": {
+				"hooks": [
+					"session-start"
+				]
+			},
+			"ok": "all",
+			"risk": {
+				"en": "Without it the agent opens a session without knowing where the work stands.",
+				"vi": "Không có thì agent mở phiên mà không biết trạng thái repo."
+			}
+		},
+		{
+			"step": 2,
+			"title": {
+				"en": "Before each command",
+				"vi": "Trước mỗi lệnh"
+			},
+			"kind": "PreToolUse",
+			"from": {
+				"hooks": [
+					"pre-bash",
+					"pre-edit"
+				]
+			},
+			"ok": "all",
+			"risk": {
+				"en": "Without it dangerous commands and edits to sensitive files rely on a sentence in a prompt.",
+				"vi": "Không có thì lệnh nguy hiểm và sửa file nhạy cảm chỉ dựa vào câu dặn."
+			}
+		},
+		{
+			"step": 3,
+			"title": {
+				"en": "After an edit",
+				"vi": "Sau khi sửa"
+			},
+			"kind": "PostToolUse",
+			"from": {
+				"hooks": [
+					"post-edit"
+				]
+			},
+			"ok": "all",
+			"risk": {
+				"en": "Without it lint and type errors only show up at the end.",
+				"vi": "Không có thì lỗi lint/type chỉ lộ ra ở cuối."
+			}
+		},
+		{
+			"step": 4,
+			"title": {
+				"en": "Wanting to stop",
+				"vi": "Muốn dừng"
+			},
+			"kind": "Stop",
+			"from": {
+				"hooks": [
+					"stop"
+				],
+				"parts": [
+					10
+				]
+			},
+			"ok": "all",
+			"risk": {
+				"en": "Without it the agent stops and reports done while tests are red.",
+				"vi": "Không có thì agent dừng và báo xong khi test còn đỏ."
+			}
+		},
+		{
+			"step": 5,
+			"title": {
+				"en": "Commit / push",
+				"vi": "Commit / push"
+			},
+			"kind": "git hooks",
+			"from": {
+				"paths": [
+					".githooks/pre-push",
+					".githooks/pre-commit",
+					".husky/pre-push",
+					".husky/pre-commit",
+					"lefthook.yml"
+				]
+			},
+			"ok": "any",
+			"risk": {
+				"en": "Without it unchecked code still reaches a branch.",
+				"vi": "Không có thì code chưa kiểm vẫn lên được nhánh."
+			}
+		},
+		{
+			"step": 6,
+			"title": {
+				"en": "CI",
+				"vi": "CI"
+			},
+			"kind": "GitHub Actions",
+			"from": {
+				"parts": [
+					15
+				]
+			},
+			"ok": "all",
+			"risk": {
+				"en": "Without it nobody reruns the checks outside the agent's machine.",
+				"vi": "Không có thì không ai chạy lại kiểm tra ngoài máy agent."
+			}
+		},
+		{
+			"step": 7,
+			"title": {
+				"en": "Review and merge",
+				"vi": "Review và merge"
+			},
+			"kind": "branch protection",
+			"from": {
+				"parts": [
+					17,
+					18
+				]
+			},
+			"ok": "all",
+			"risk": {
+				"en": "Without it a PR merges while CI is red or before review.",
+				"vi": "Không có thì merge được khi CI đỏ hoặc trước khi review."
+			}
+		},
+		{
+			"step": 8,
+			"title": {
+				"en": "Learning from mistakes",
+				"vi": "Học từ lỗi"
+			},
+			"kind": "lessons",
+			"from": {
+				"parts": [
+					13
+				]
+			},
+			"ok": "all",
+			"risk": {
+				"en": "Without it old mistakes come back.",
+				"vi": "Không có thì lỗi cũ lặp lại."
+			}
 		}
 	]
 }

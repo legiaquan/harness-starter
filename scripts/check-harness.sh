@@ -124,8 +124,8 @@ for a in .claude/agents/*.md; do
   tools="${tools//[\"\']/}" # tools: "*" is YAML for the bare '*'
   aname="$(sed -n 's/^name:[[:space:]]*//p' <<<"$f" | tr -d '[:space:]')"
   case "$model" in
-    haiku | sonnet | opus | inherit | "") ;;
-    *) fail "$a: model '$model' is not an alias (haiku|sonnet|opus|inherit); pinned model IDs go stale" ;;
+    haiku | sonnet | opus | fable | inherit | "") ;;
+    *) fail "$a: model '$model' is not an alias (haiku|sonnet|opus|fable|inherit); pinned model IDs go stale" ;;
   esac
   writes=0
   # '*' alone means every tool; a wildcard inside an MCP name (mcp__context7__*) does not.

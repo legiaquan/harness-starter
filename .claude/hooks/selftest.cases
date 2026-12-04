@@ -115,6 +115,64 @@
 0	block-dangerous.sh	cmd	gh pr create --title "Docs" --body "uses .env.local"	gh --body names a secret file as text
 0	block-dangerous.sh	cmd	echo "a; b" | wc -c	quoted ; is not a segment break
 0	block-dangerous.sh	cmd	git -C . status .env	git -C status of .env
+# --- block-dangerous: gaps carried from the review of #6 (one case each, plus a safe look-alike)
+2|block-dangerous.sh|cmd|git push origin "main"|push: quoted branch name
+2|block-dangerous.sh|cmd|git push 'origin' 'HEAD:main'|push: quoted HEAD:main
+2|block-dangerous.sh|cmd-nl|git push origin \\nmain|push: backslash-newline before the branch
+2|block-dangerous.sh|cmd-nl|git push \\n  --force origin feat/x|push: backslash-newline before --force
+2|block-dangerous.sh|cmd|git push --mirror origin|push --mirror rewrites every ref
+2|block-dangerous.sh|cmd|git push --all origin|push --all also pushes main
+2|block-dangerous.sh|cmd|git push origin --delete main|push --delete main
+2|block-dangerous.sh|cmd|git push origin :main|push :main deletes main
+0|block-dangerous.sh|cmd|git push --tags origin|push --tags only pushes tags
+2|block-dangerous.sh|cmd|git config CORE.HOOKSPATH /dev/null|hooksPath in upper case (git keys ignore case)
+2|block-dangerous.sh|cmd|git -c Core.HooksPath=/tmp/x commit -m wip|-c Core.HooksPath in mixed case
+2|block-dangerous.sh|cmd|git config --unset CORE.hooksPath|unset hooksPath in upper case
+0|block-dangerous.sh|cmd|git config --get core.hooksPath|reading core.hooksPath
+2|block-dangerous.sh|main-cmd|git push -o ci.skip origin|push -o value is not a branch (on main)
+2|block-dangerous.sh|main-cmd|git push --push-option=ci.skip|push --push-option= on main
+0|block-dangerous.sh|main-cmd|git push -o ci.skip origin feat/x|push -o to a named feature branch
+0|block-dangerous.sh|cmd|git commit -m "fix: handle the -n flag"|commit -m text containing -n
+0|block-dangerous.sh|cmd|git commit -m "docs: explain --no-verify"|commit -m text containing --no-verify
+0|block-dangerous.sh|cmd|git commit --message "x -n y"|commit --message text containing -n
+2|block-dangerous.sh|cmd|git commit -m wip -n|commit -n after the message
+0|block-dangerous.sh|cmd-nl|git commit -F - <<'EOF'\nnever git push origin main\nEOF|heredoc commit message naming a push to main
+0|block-dangerous.sh|cmd-nl|git commit -F - <<'EOF'\nrotate .env.local next week\nEOF|heredoc commit message naming a secret file
+0|block-dangerous.sh|cmd-nl|cat <<'EOF' > notes.md\ncat .env.local is blocked\nEOF|heredoc written to a notes file
+2|block-dangerous.sh|cmd-nl|bash <<'EOF'\ncat .env.local\nEOF|heredoc fed to bash reads .env.local
+2	block-dangerous.sh	cmd-nl	cat <<'EOF' | bash\ngit push origin main\nEOF	heredoc piped into bash pushes to main
+2|block-dangerous.sh|cmd-nl|python3 - <<'EOF'\nprint(open('.env').read())\nEOF|python3 heredoc reads .env
+2|block-dangerous.sh|cmd-nl|cat <<EOF > x.sh\ngit push --force\nEOF\nbash x.sh|heredoc written to a script, then run
+2|block-dangerous.sh|cmd|bash -c "git push origin main"|bash -c pushes to main
+2|block-dangerous.sh|cmd|echo "$(git push --force origin feat/x)"|force push inside $( )
+2|block-dangerous.sh|cmd|cat .npmrc|.npmrc holds registry tokens
+2|block-dangerous.sh|cmd|cp ~/.npmrc /tmp/x|copy the user .npmrc
+0|block-dangerous.sh|cmd|cat .npmrc.example|.npmrc example is readable
+2|block-dangerous.sh|cmd|v=.env.local; cat $v|variable set to a secret file, then read (review of #6)
+2|block-dangerous.sh|cmd|export K=certs/server.pem && base64 "$K"|exported variable, then base64
+2|block-dangerous.sh|cmd|f=.env; cat ${f}|${f} form
+0|block-dangerous.sh|cmd|v=.env.local; ls $v|variable used only by ls
+0|block-dangerous.sh|cmd|v=README.md; cat $v|variable naming an ordinary file
+# --- block-dangerous: review of #9 at c7e0756 (heredocs and quoted newlines; fails closed when in doubt)
+2	block-dangerous.sh	cmd-nl	bash -c "true\ngit push --force origin feat/x"	quoted newline inside bash -c (review of #9)
+2	block-dangerous.sh	cmd-nl	bash -c "$(cat <<'EOF'\ngit push origin main\nEOF\n)"	heredoc in $( ) inside a bash -c string (review of #9)
+2	block-dangerous.sh	cmd-nl	cat <<E"O"F\nhello\nEOF\ngit push origin main\nE	split quoted delimiter E"O"F ends at EOF (review of #9)
+2	block-dangerous.sh	cmd-nl	cat <<EO\F\nhello\nEOF\ngit push origin main\nEO	backslash in the delimiter EO\F ends at EOF
+0	block-dangerous.sh	cmd-nl	git commit -F - <<E"O"F\nnever git push origin main\nEOF	split quoted delimiter on a commit message stays text
+2	block-dangerous.sh	cmd-nl	echo "<<EOF"\ngit push origin main\nEOF	<< inside double quotes starts no heredoc (review of #9)
+2	block-dangerous.sh	cmd-nl	true # <<EOF\ngit push --force origin feat/x\nEOF	<< inside a comment starts no heredoc (review of #9)
+2	block-dangerous.sh	cmd-nl	echo "<<EOF"\ncat .env.local\nEOF	<< inside quotes, then a secret read (review of #9)
+2	block-dangerous.sh	cmd-nl	echo '<<EOF'\ngit push origin main\nEOF	<< inside single quotes starts no heredoc
+2	block-dangerous.sh	cmd-nl	git -c alias.r='!sh' r <<'EOF'\ngit push origin main\nEOF	git alias running sh reads the body (review of #9)
+2	block-dangerous.sh	cmd-nl	git r <<'EOF'\ngit push origin main\nEOF	git subcommand other than commit/tag keeps the body
+0	block-dangerous.sh	cmd-nl	git commit -m "$(cat <<'EOF'\ndocs: never run git push origin main\nEOF\n)"	commit -m $(cat heredoc) naming a push to main stays text
+0	block-dangerous.sh	cmd-nl	git tag -F - v1 <<'EOF'\nnever git push --force\nEOF	tag message heredoc stays text
+2	block-dangerous.sh	cmd-nl	cat <<'EOF' > x.sh\ngit push origin main\nEOF\nbash x*.sh	body written to a file, run through a glob (review of #9)
+2	block-dangerous.sh	cmd-nl	cat <<'EOF' > x.sh\ngit push origin main\nEOF\nbash 'x'.sh	body written to a file, run with a quoted name (review of #9)
+2	block-dangerous.sh	cmd-nl	cat <<'EOF' > x.sh\ngit push origin main\nEOF\nfor f in *.sh; do bash $f; done	body written to a file, run in a loop (review of #9)
+0	block-dangerous.sh	cmd-nl	cat <<'EOF' > notes.md\nnever git push origin main\nEOF\ngit add notes.md && git commit -F notes.md	notes file that only git reads stays text
+2	block-dangerous.sh	cmd-nl	cat <<EOF <<EOF2\nx\nEOF\ngit push origin main\nEOF2	two heredocs on one line: nothing is stripped
+2	block-dangerous.sh	cmd-nl	git commit -F - <<$D\ngit push origin main\n$D	delimiter with $ is not parsed: nothing is stripped
 # --- protect-files: secrets and generated files
 2|protect-files.sh|file|.env|edit .env
 2|protect-files.sh|file|.env.production|edit .env.production
@@ -124,6 +182,7 @@
 0|protect-files.sh|file|.env.example|env example is editable
 0|protect-files.sh|file|.env.template|env template is editable
 0|protect-files.sh|file|bot/agent.py|normal source
+2|protect-files.sh|file|.npmrc|edit .npmrc (registry tokens)
 # --- lint-on-edit
 0|lint-on-edit.sh|file|.claude/settings.json|valid JSON passes
 0|lint-on-edit.sh|file|does-not-exist.py|missing file is skipped

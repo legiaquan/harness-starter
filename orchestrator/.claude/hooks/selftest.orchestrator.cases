@@ -1,0 +1,91 @@
+# --- gh-comment-guard: gh pr/issue comment|create|review text starts with a bot prefix
+0|gh-comment-guard.sh|cmd|gh pr comment 46 --body "🤖 **[build-bot]** Fixed"|pr comment with the build-bot prefix
+0|gh-comment-guard.sh|cmd|gh pr review 46 --approve -b "🤖 **[build-bot]** LGTM"|review with a prefix
+0|gh-comment-guard.sh|cmd|gh issue comment 7 --body='🤖 **[build-bot]** ok'|issue comment with a prefix (--body=)
+0|gh-comment-guard.sh|cmd|gh issue create -t "🤖 **[build-bot]** x" -b "🤖 **[build-bot]** y"|issue create with a prefix
+0|gh-comment-guard.sh|cmd|gh pr comment 46 --body-file .claude/hooks/fixtures/gh-body-ok.md|body file with prefix
+0|gh-comment-guard.sh|cmd-nl|gh pr create --title "🤖 **[build-bot]** T" --body "$(cat <<'EOF'\n🤖 **[build-bot]** body\nEOF\n)"|pr create with a quoted heredoc body
+0|gh-comment-guard.sh|cmd|gh pr view 46 --comments|gh pr view is not checked
+0|gh-comment-guard.sh|cmd|gh pr list --search "comment"|gh pr list is not checked
+0|gh-comment-guard.sh|cmd|echo "gh pr comment 1 --body x"|gh text inside a quoted string
+2|gh-comment-guard.sh|cmd|gh pr comment 46 --body "Fixed the bug"|pr comment without prefix
+2|gh-comment-guard.sh|cmd|gh pr comment 46 --body "build-bot: fixed"|pr comment with a wrong prefix
+2|gh-comment-guard.sh|cmd|git status && gh issue comment 7 -b "plain"|issue comment without prefix after another command
+2|gh-comment-guard.sh|cmd|gh pr review 46 --approve|review without a body
+2|gh-comment-guard.sh|cmd|gh pr create --fill|pr create --fill (no body)
+2|gh-comment-guard.sh|cmd|gh pr create --title "Fix" --body "🤖 **[build-bot]** body"|pr create with an unprefixed title
+2|gh-comment-guard.sh|cmd|gh pr comment 46 --body-file .claude/hooks/fixtures/gh-body-no-prefix.md|body file without prefix
+2|gh-comment-guard.sh|cmd|gh pr comment 46 --body-file -|body from stdin cannot be checked
+2|gh-comment-guard.sh|cmd|gh pr comment 46 --body "$BODY"|body from a variable cannot be checked
+2|gh-comment-guard.sh|cmd|gh pr comment 46 --body-file /nonexistent/body.md|missing body file
+2|gh-comment-guard.sh|cmd|gh pr create -t "🤖 **[build-bot]** T" --body-file $DIR/body.md|body file path from a variable cannot be checked
+2|gh-comment-guard.sh|nojq-cmd|gh pr comment 46 --body x|jq missing blocks the gh comment guard
+# --- gh-comment-guard: gh by basename, unquoted heredocs
+2|gh-comment-guard.sh|cmd|/opt/homebrew/bin/gh pr comment 46 --body "plain"|gh by full path without prefix
+2|gh-comment-guard.sh|cmd|./gh pr comment 46 --body "plain"|./gh without prefix
+2|gh-comment-guard.sh|cmd|env GH_TOKEN=x gh issue comment 7 --body "plain"|env gh without prefix
+2|gh-comment-guard.sh|cmd|command gh pr review 46 --approve --body "plain"|command gh without prefix
+2|gh-comment-guard.sh|cmd|"gh" pr comment 46 --body "plain"|quoted gh without prefix
+0|gh-comment-guard.sh|cmd|/opt/homebrew/bin/gh pr comment 46 --body "🤖 **[build-bot]** ok"|gh by full path with prefix
+0|gh-comment-guard.sh|cmd|/usr/bin/ghost pr comment 46 --body "plain"|a command named ghost is not gh
+# --- gh-comment-guard: NAME=value ending in /gh, flags between gh pr and the verb
+2|gh-comment-guard.sh|cmd|GH_CONFIG_DIR=~/.config/gh gh pr comment 46 --body "plain"|GH_CONFIG_DIR=.../gh before gh, no prefix
+2|gh-comment-guard.sh|cmd|gh pr --repo o/r comment 46 --body "plain"|--repo between pr and comment, no prefix
+2|gh-comment-guard.sh|cmd|gh pr -R o/r comment 46 --body "plain"|-R between pr and comment, no prefix
+2|gh-comment-guard.sh|cmd|gh issue --repo=o/r create -t "x" -b "plain"|--repo= between issue and create, no prefix
+0|gh-comment-guard.sh|cmd|GH_CONFIG_DIR=~/.config/gh gh pr comment 46 --body "🤖 **[build-bot]** ok"|GH_CONFIG_DIR before gh, with prefix
+0|gh-comment-guard.sh|cmd|gh pr -R o/r comment 46 --body "🤖 **[build-bot]** ok"|-R between pr and comment, with prefix
+0|gh-comment-guard.sh|cmd|gh pr -R o/r view 47|-R then view is not checked
+2|gh-comment-guard.sh|cmd-nl|gh pr comment 46 --body "$(cat <<EOF\n$PREFIX ok\nEOF\n)"|unquoted heredoc with $ on its first line
+2|gh-comment-guard.sh|cmd-nl|gh pr comment 46 --body "$(cat <<EOF\n`echo x` ok\nEOF\n)"|unquoted heredoc with a backtick on its first line
+2|gh-comment-guard.sh|cmd-nl|gh pr comment 46 --body "$(cat <<EOF\n🤖 **[build-bot]** $(cat notes)\nEOF\n)"|unquoted heredoc: prefix then an expansion on the first line
+0|gh-comment-guard.sh|cmd-nl|gh pr comment 46 --body "$(cat <<EOF\n🤖 **[build-bot]** ok\nEOF\n)"|unquoted heredoc without $ on its first line
+0|gh-comment-guard.sh|cmd-nl|gh pr comment 46 --body "$(cat <<"EOF"\n🤖 **[build-bot]** ok\nEOF\n)"|double-quoted heredoc delimiter
+0|gh-comment-guard.sh|cmd-nl|gh pr comment 46 --body "$(cat <<'EOF'\n🤖 **[build-bot]** $HOME stays literal\nEOF\n)"|single-quoted heredoc delimiter is literal
+2|gh-comment-guard.sh|cmd|gh api repos/o/r/issues/47/comments -f body='plain'|api issue comment without prefix
+2|gh-comment-guard.sh|cmd|gh api repos/{owner}/{repo}/pulls/47/reviews -f event=COMMENT -f body=plain|api review without prefix
+2|gh-comment-guard.sh|cmd|gh api -X POST repos/o/r/pulls/47/comments -F body=plain -f path=a.kt|api review comment without prefix
+2|gh-comment-guard.sh|cmd|gh api --method PATCH repos/o/r/issues/comments/9 -f body=plain|api edit of a comment without prefix
+2|gh-comment-guard.sh|cmd|gh api repos/o/r/pulls/47/reviews --input .claude/hooks/fixtures/gh-api-no-prefix.json|api review from --input without prefix
+2|gh-comment-guard.sh|cmd|gh api repos/o/r/issues/47/comments --input -|api body from stdin
+2|gh-comment-guard.sh|cmd|gh api repos/o/r/pulls/47/reviews -f event=APPROVE|api review without a body
+2|gh-comment-guard.sh|cmd|gh api repos/o/r/issues -f title='🤖 **[build-bot]** t' -f body=plain|api issue create without body prefix
+2|gh-comment-guard.sh|cmd|gh api graphql -f query='mutation { addComment(input:{subjectId:"x", body:"plain"}) { clientMutationId } }'|graphql addComment
+0|gh-comment-guard.sh|cmd|gh api repos/o/r/issues/47/comments -f body='🤖 **[build-bot]** ok'|api issue comment with prefix
+0|gh-comment-guard.sh|cmd|gh api repos/o/r/pulls/47/reviews --input .claude/hooks/fixtures/gh-api-ok.json|api review from --input with prefix
+0|gh-comment-guard.sh|cmd|gh api repos/o/r/pulls/47/comments|api GET of review comments
+0|gh-comment-guard.sh|cmd|gh api repos/o/r/commits/abc/status|api read of a status
+0|gh-comment-guard.sh|cmd|gh api -X DELETE repos/o/r/issues/comments/9|api delete of a comment
+0|gh-comment-guard.sh|cmd|gh api repos/o/r/statuses/abc -f state=success -f context=x|api POST to a non-comment endpoint
+0|gh-comment-guard.sh|cmd|gh api graphql -f query='query { viewer { login } }'|graphql query
+2|gh-comment-guard.sh|cmd|gh api graphql -F query=@.claude/hooks/fixtures/gh-graphql-addcomment.graphql|graphql addComment read from -F query=@file
+2|gh-comment-guard.sh|cmd|gh api graphql --input .claude/hooks/fixtures/gh-graphql-addcomment.json|graphql addComment read from --input
+2|gh-comment-guard.sh|cmd|gh api -X PATCH repos/o/r/issues/5 -f body=hello|api edit of an issue body without prefix
+2|gh-comment-guard.sh|cmd|gh api repos/o/r/pulls/5 -X PATCH -f body=hello|api edit of a PR body without prefix
+0|gh-comment-guard.sh|cmd|gh api graphql -F query=@.claude/hooks/fixtures/gh-graphql-query.graphql|graphql query read from a file
+0|gh-comment-guard.sh|cmd|gh api -X PATCH repos/o/r/issues/5 -f state=closed|api close of an issue (no body)
+0|gh-comment-guard.sh|cmd|gh api -X PATCH repos/o/r/pulls/5 -f body='🤖 **[build-bot]** edited'|api edit of a PR body with prefix
+# --- gh-comment-guard: review of #9 at c7e0756 (gh found the way the shell runs it; titles; edit; GraphQL; URLs)
+2|gh-comment-guard.sh|cmd|(gh pr comment 1 --body hi)|gh in a subshell (review of #9)
+2|gh-comment-guard.sh|cmd|echo $(gh pr comment 1 --body hi)|gh in $( ) (review of #9)
+2|gh-comment-guard.sh|cmd|echo `gh pr comment 1 --body hi`|gh in backticks
+2|gh-comment-guard.sh|cmd|bash -c 'gh pr comment 1 --body hi'|gh in bash -c (review of #9)
+2|gh-comment-guard.sh|cmd|g''h pr comment 1 --body hi|quotes inside the word gh (review of #9)
+2|gh-comment-guard.sh|cmd|G=gh; $G pr comment 1 --body hi|gh through a variable (review of #9)
+0|gh-comment-guard.sh|cmd|bash -c 'gh pr comment 1 --body "🤖 **[build-bot]** ok"'|gh in bash -c with a prefix
+2|gh-comment-guard.sh|cmd|gh pr create -t'feat: x' --body '🤖 **[build-bot]** y'|attached -t title without prefix (review of #9)
+2|gh-comment-guard.sh|cmd|gh pr create --fill-first|create --fill-first (review of #9)
+2|gh-comment-guard.sh|cmd|gh pr create --body '🤖 **[build-bot]** y'|create without a title
+0|gh-comment-guard.sh|cmd|gh pr create -t'🤖 **[build-bot]** x' -b'🤖 **[build-bot]** y'|attached -t and -b with prefixes
+2|gh-comment-guard.sh|cmd|gh pr edit 1 --body hi|pr edit body without prefix (review of #9)
+2|gh-comment-guard.sh|cmd|gh issue edit 1 --title hi|issue edit title without prefix (review of #9)
+0|gh-comment-guard.sh|cmd|gh pr edit 1 --add-label bug|pr edit of labels only
+0|gh-comment-guard.sh|cmd|gh pr edit 1 --body '🤖 **[build-bot]** edited'|pr edit body with prefix
+2|gh-comment-guard.sh|cmd|gh api graphql -f query='mutation { updateIssueComment(input:{id:"x", body:"plain"}) { clientMutationId } }'|graphql updateIssueComment (review of #9)
+2|gh-comment-guard.sh|cmd|gh api graphql -f query='mutation { updateIssue(input:{id:"x", title:"t"}) { clientMutationId } }'|graphql updateIssue (review of #9)
+2|gh-comment-guard.sh|cmd|gh api graphql -f query='mutation { createDiscussion(input:{repositoryId:"r", categoryId:"c", title:"t", body:"b"}) { clientMutationId } }'|graphql createDiscussion (review of #9)
+2|gh-comment-guard.sh|cmd|gh api graphql -f query="$(cat q.graphql)"|graphql query from a command substitution (review of #9)
+2|gh-comment-guard.sh|cmd|gh api https://api.github.com/graphql -f query='mutation { addComment(input:{subjectId:"x", body:"plain"}) { clientMutationId } }'|full-URL graphql endpoint (review of #9)
+2|gh-comment-guard.sh|cmd|gh api https://api.github.com/repos/o/r/issues/1/comments -f body=plain|full-URL REST endpoint
+0|gh-comment-guard.sh|cmd|gh api graphql -f query='query($o: String!) { repository(owner: $o, name: "r") { id } }' -F o=x|graphql query with $variables in single quotes
+0|gh-comment-guard.sh|cmd|gh pr comment 1 --body '🤖 **[build-bot]** costs $5'|literal $ in a single-quoted body (review of #9)

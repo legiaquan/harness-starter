@@ -7,6 +7,7 @@ summary and source commit; a release moves those lines under a version and tags 
 
 ## [Unreleased]
 
+- 2026-12-04: templates updated (.claude/hooks/block-dangerous.sh, .claude/hooks/lib/shell-words.sh, .claude/hooks/protect-files.sh +18 more; source `1f95eef`)
 - 2026-12-03: templates updated (.claude/agents/eval-runner.md, .claude/agents/implementer.md, .claude/agents/planner.md +46 more; source `8442692`)
 - 2026-12-02: fix(starter): narrower README file table, real usage for relocated settings (#5) (.github/manifest.json, README.md; source `3170404`)
 - 2026-12-02: chore(templates): bump actions/checkout and setup-python to v7 (#3) (.github/workflows/ci.yml, .github/workflows/template-test.yml; source `5002116`)

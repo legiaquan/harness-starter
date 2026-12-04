@@ -88,6 +88,19 @@ Level: **beginner** = worth having from day one; **advanced** = add when you hit
 | [`scripts/test-check-ui-evidence.sh`](scripts/test-check-ui-evidence.sh)<br><sub>advanced</sub> | Pairs with check-ui-evidence.sh: fake file lists, PR bodies and labels with the expected result. | [Part 15](https://harness-engineering.camguide.app/harness-structure/?part=15&tab=templates)<br>[Lesson 3](https://harness-engineering.camguide.app/03-ratchet/) |
 | [`.github/required-checks.txt`](.github/required-checks.txt)<br><sub>advanced</sub> | When main has branch protection: the job names it requires; check-harness.sh fails if a job is renamed without updating it. | [Part 15](https://harness-engineering.camguide.app/harness-structure/?part=15&tab=templates)<br>[Lesson 3](https://harness-engineering.camguide.app/03-ratchet/) |
 | [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json)<br><sub>advanced</sub> | When the agent runs unattended for long or with permission prompts bypassed: run it in a container. | [Part 16](https://harness-engineering.camguide.app/harness-structure/?part=16&tab=templates)<br>[Lesson 7](https://harness-engineering.camguide.app/07-permissions-tools-sandbox/) |
+| [`orchestrator/README.md`](orchestrator/README.md)<br><sub>advanced</sub> | Teams where coordinator bots dispatch work to worker agents and a review bot gates the merge: what the orchestrator profile adds and how to apply it. | [Part 2](https://harness-engineering.camguide.app/harness-structure/?part=2&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/apply.sh`](orchestrator/apply.sh)<br><sub>advanced</sub> | Adds the orchestrator profile on top of the standalone harness (hook, settings, selftest cases, AGENTS.md block). Idempotent: a second run changes nothing. | [Part 2](https://harness-engineering.camguide.app/harness-structure/?part=2&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/AGENTS.orchestrator.md`](orchestrator/AGENTS.orchestrator.md)<br><sub>advanced</sub> | The worker contract apply.sh puts into AGENTS.md: BLOCKED back to the dispatching bot, done = harness gate, branch protection is the merge gate. | [Part 2](https://harness-engineering.camguide.app/harness-structure/?part=2&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/.claude/hooks/gh-comment-guard.sh`](orchestrator/.claude/hooks/gh-comment-guard.sh)<br><sub>advanced</sub> | Several bots post on the same repo: every PR title, comment and review must start with the author's bot prefix (configurable list). | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/.claude/hooks/lib/gh_comment_guard.py`](orchestrator/.claude/hooks/lib/gh_comment_guard.py)<br><sub>advanced</sub> | Used by gh-comment-guard.sh: reads gh pr/issue/api commands like the shell does (needs python3; without it the guard blocks). | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/.claude/hooks/selftest.orchestrator.cases`](orchestrator/.claude/hooks/selftest.orchestrator.cases)<br><sub>advanced</sub> | The guard's 87 selftest cases; apply.sh merges them into .claude/hooks/selftest.cases with your first prefix. | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/.claude/hooks/fixtures/gh-api-no-prefix.json`](orchestrator/.claude/hooks/fixtures/gh-api-no-prefix.json)<br><sub>advanced</sub> | Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file). | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/.claude/hooks/fixtures/gh-api-ok.json`](orchestrator/.claude/hooks/fixtures/gh-api-ok.json)<br><sub>advanced</sub> | Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file). | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/.claude/hooks/fixtures/gh-body-no-prefix.md`](orchestrator/.claude/hooks/fixtures/gh-body-no-prefix.md)<br><sub>advanced</sub> | Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file). | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/.claude/hooks/fixtures/gh-body-ok.md`](orchestrator/.claude/hooks/fixtures/gh-body-ok.md)<br><sub>advanced</sub> | Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file). | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/.claude/hooks/fixtures/gh-graphql-addcomment.graphql`](orchestrator/.claude/hooks/fixtures/gh-graphql-addcomment.graphql)<br><sub>advanced</sub> | Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file). | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/.claude/hooks/fixtures/gh-graphql-addcomment.json`](orchestrator/.claude/hooks/fixtures/gh-graphql-addcomment.json)<br><sub>advanced</sub> | Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file). | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
+| [`orchestrator/.claude/hooks/fixtures/gh-graphql-query.graphql`](orchestrator/.claude/hooks/fixtures/gh-graphql-query.graphql)<br><sub>advanced</sub> | Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file). | [Part 6](https://harness-engineering.camguide.app/harness-structure/?part=6&tab=templates)<br>[Lesson 2](https://harness-engineering.camguide.app/02-guide-then-check/) |
 <!-- inside:end -->
 
 Also in the repo: `scripts/init.sh` (setup), `variants/` (see below), `README.md`, `LICENSE`, `CONTRIBUTING.md`,
@@ -107,6 +120,15 @@ The root holds the default: **Python + balanced**. Everything else lives in [`va
 | **autonomous**: accept edits, broad allow list, devcontainer only | `--safety autonomous` | `variants/settings/autonomous/settings.json` |
 
 When you are done choosing, `scripts/init.sh --prune --yes` deletes `variants/` and the files that only matter to this starter repo.
+
+## Profiles: standalone (default) and the orchestrator profile (optional)
+
+Everything above is the **standalone** profile: it works for one developer with any agent and assumes nothing about how
+work is handed out. The [`orchestrator/`](orchestrator/) folder is an optional overlay for teams where coordinator bots dispatch tasks
+to worker agents in separate worktrees and a review bot gates the merge. It adds a
+guard that makes every PR title, comment and review start with the author's bot prefix, the worker contract in
+`AGENTS.md` (`BLOCKED: <question>` back to the dispatching bot, never self-merge), and the selftest cases for both.
+Apply it with `orchestrator/apply.sh --prefix '🤖 **[my-bot]**'` (details: [orchestrator/README.md](orchestrator/README.md)); skip it otherwise.
 
 ## Compatibility
 
@@ -164,7 +186,9 @@ Bộ mẫu harness cho coding agent (Claude Code, Codex, Cursor): `CLAUDE.md`, `
 2. Chạy `scripts/init.sh`: chọn ngôn ngữ (python / node / go) và mức an toàn (safe / balanced / autonomous).
 3. Mở Claude Code trong thư mục, gõ `/hooks` để xem hook đã nạp, rồi sửa `CLAUDE.md`, `AGENTS.md` cho đúng dự án của bạn.
 
-Các bản biến thể nằm trong `variants/` (xem [VARIANTS.md](VARIANTS.md)). Báo lỗi hoặc góp ý: mở issue (có mẫu sẵn) hoặc
+Các bản biến thể nằm trong `variants/` (xem [VARIANTS.md](VARIANTS.md)). Thư mục `orchestrator/` là profile tuỳ chọn cho team có
+bot điều phối giao việc cho worker và bot review chặn merge: chạy `orchestrator/apply.sh --prefix '🤖 **[my-bot]**'` để thêm
+(xem [orchestrator/README.md](orchestrator/README.md)); làm một mình thì bỏ qua. Báo lỗi hoặc góp ý: mở issue (có mẫu sẵn) hoặc
 hỏi trong [Discussions](https://github.com/legiaquan/harness-starter/discussions). Xem [cấu trúc harness](https://harness-engineering.camguide.app/vi/harness-structure/) để biết từng file dùng khi nào.
 
 ## Contributing
