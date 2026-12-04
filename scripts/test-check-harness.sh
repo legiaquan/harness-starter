@@ -43,7 +43,14 @@ pass=0; fail=0
 check() {
   local want="$1" expect="$2" label="$3" mutation="$4" d out got matched=1
   d="$(fresh_copy)"
+  local before after
+  before="$(cd "$d" && find . -type f -exec cksum {} + | sort | cksum)"
   (cd "$d" && eval "$mutation") || { fail=$((fail + 1)); echo "  FAIL  mutation did not apply: $label"; return; }
+  # A mutation that changes nothing (a file or line renamed since) would "pass" without testing anything.
+  after="$(cd "$d" && find . -type f -exec cksum {} + | sort | cksum)"
+  if [[ "$mutation" != true && "$before" == "$after" ]]; then
+    fail=$((fail + 1)); echo "  FAIL  mutation changed nothing (stale file or pattern): $label"; return
+  fi
   out="$(cd "$d" && bash scripts/check-harness.sh 2>&1)"; got=$?
   if [[ "$expect" != - ]]; then grep -Eq -- "$expect" <<<"$out" || matched=0; fi
   if [[ "$got" == "$want" ]] && (( matched )); then

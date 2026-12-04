@@ -71,7 +71,8 @@ fi
 starter='null'
 [[ -f .claude/harness.json ]] && starter="$(jq -c '{version: .starter_version, profile, applied_at}' .claude/harness.json 2>/dev/null || echo null)"
 
-fmt=-c; [[ "${1:-}" == --pretty ]] && fmt=--indent=2
+# jq 1.8 rejects --indent=2; without -c, jq pretty-prints with 2 spaces.
+fmt=-c; [[ "${1:-}" == --pretty ]] && fmt=-M
 jq -n "$fmt" \
   --argjson bytes "$bytes" --argjson cap "$MAX_ALWAYS_BYTES" --argjson files "${#always[@]}" --argjson over "$over" \
   --argjson cases "$cases" --argjson slots "$slots" --argjson rules "$rules" --argjson automated "$automated" \

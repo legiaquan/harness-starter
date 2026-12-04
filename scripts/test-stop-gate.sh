@@ -5,9 +5,17 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-gate="$root/.claude/hooks/stop-gate.sh"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+# The scenarios test the engine (which paths count as "changed"), not this repo's CHECKS: they run on a copy of the gate
+# whose CHECKS block is one catch-all entry, so a repo can set its own CHECKS without breaking this test.
+gate="$tmp/gate/.claude/hooks/stop-gate.sh"
+mkdir -p "$tmp/gate/.claude/hooks"
+cp -R "$root/.claude/hooks/lib" "$tmp/gate/.claude/hooks/lib"
+awk '/^CHECKS=\(/ { print; print "  '\''*|.|scripts/verify.sh --quick'\''"; skip = 1; next }
+  skip && /^\)/ { skip = 0 } skip { next } { print }' "$root/.claude/hooks/stop-gate.sh" >"$gate"
+chmod +x "$gate"
+grep -qF "'*|.|scripts/verify.sh --quick'" "$gate" || { echo "test-stop-gate: could not rewrite CHECKS in a copy" >&2; exit 1; }
 pass=0; fail=0
 stop_json='{"hook_event_name":"Stop","stop_hook_active":false}'
 
