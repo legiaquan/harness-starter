@@ -5,7 +5,10 @@
 # stdin: {"hook_event_name":"Stop","stop_hook_active":false, ...}
 # "Changed" = this branch's commits since it left the base branch (merge-base diff) + this worktree's uncommitted and
 # untracked files. Another agent's worktree, or new commits on main, never make this agent's gate red.
-# Paths are read NUL-separated, so file names with spaces work. Edit only the CONFIG block.
+# Paths are read NUL-separated, so file names with spaces work. Each distinct <dir>|<command> runs at most once.
+# A green run is remembered (key: HEAD, the changed paths, the uncommitted diff, untracked contents, this file) in the
+# worktree's git dir, so a stop with nothing new since the last green run does not re-run the checks.
+# Force a re-run: rm "$(git rev-parse --git-path stop-gate.pass)". Edit only the CONFIG block.
 set -uo pipefail
 
 # ============================== CONFIG ==============================
@@ -18,6 +21,10 @@ CHECKS=(
   '*|.|scripts/verify.sh --quick'
 )
 TAIL_LINES=40
+# Printed after the red log: how to get green, and where a truly blocked agent records why.
+BLOCKED_HINT='Make them green, or if you are truly blocked, write the blocker in docs/progress.md and then stop.'
+# 1 = skip the checks when nothing changed since they last passed (0 = run them on every stop).
+CACHE_PASS=1
 # ============================ END CONFIG ============================
 
 input=$(cat)
@@ -31,10 +38,12 @@ source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh" || lib_fail require-jq.sh
 require_jq stop-gate.sh
 [[ "$(jq -r '.stop_hook_active // false' <<<"$input")" == "true" ]] && exit 0
 
+self="$(cd "${BASH_SOURCE[0]%/*}" && pwd)/${BASH_SOURCE[0]##*/}"
 root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 cd "$root" || exit 0
 
 changed=()
+untracked=()
 in_git=0
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   in_git=1
@@ -51,25 +60,43 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   else
     add_paths < <(git ls-files -z --cached)
   fi
-  add_paths < <(git ls-files -z --others --exclude-standard)
+  while IFS= read -r -d '' p; do untracked+=("$p"); done < <(git ls-files -z --others --exclude-standard)
+  changed+=("${untracked[@]+"${untracked[@]}"}")
   # Nothing changed on this branch or in this worktree → nothing to check.
   (( ${#changed[@]} )) || exit 0
+fi
+
+# The pass cache: only in a git worktree with a HEAD. The key covers everything a check could read from the repo.
+key=""; pass_file=""
+if (( in_git && CACHE_PASS )) && git rev-parse -q --verify 'HEAD^{commit}' >/dev/null; then
+  pass_file="$(git rev-parse --git-path stop-gate.pass 2>/dev/null)"
+  key="$({
+    git rev-parse HEAD
+    git hash-object -- "$self"
+    printf '%s\0' "${changed[@]}"
+    git diff --binary HEAD --
+    for p in "${untracked[@]+"${untracked[@]}"}"; do printf '%s\0' "$p"; git hash-object -- "$p" 2>/dev/null; done
+  } | git hash-object --stdin)"
+  [[ -n "$key" && -f "$pass_file" && "$(cat "$pass_file")" == "$key" ]] && exit 0
 fi
 
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 failed=0
 report=""
+ran=$'\n'
 for entry in "${CHECKS[@]}"; do
   glob="${entry%%|*}"; rest="${entry#*|}"
   dir="${rest%%|*}"; cmd="${rest#*|}"
+  [[ "$ran" == *$'\n'"$dir|$cmd"$'\n'* ]] && continue
   hit=$(( ! in_git ))
   for p in "${changed[@]+"${changed[@]}"}"; do
     # shellcheck disable=SC2053 # intentional glob match
     [[ "$p" == $glob ]] && { hit=1; break; }
   done
   (( hit )) || continue
-  # A check script the project doesn't have yet (no scripts/verify.sh) is skipped, not a reason to block forever.
+  ran+="$dir|$cmd"$'\n'
+  # A check script the project doesn't have yet (e.g. no scripts/verify.sh) is skipped, not a reason to block forever.
   first="${cmd%% *}"
   [[ "$first" == */* && ! -x "$dir/$first" ]] && continue
   if ! (cd "$dir" && bash -c "$cmd") >"$log" 2>&1; then
@@ -79,8 +106,10 @@ for entry in "${CHECKS[@]}"; do
 done
 
 if (( failed )); then
+  [[ -n "$pass_file" ]] && rm -f "$pass_file"
   printf 'Stop gate: your checks are still red, you can not stop yet.%s\n' "$report" >&2
-  echo "Make them green, or if you are truly blocked, write the blocker in docs/progress.md and then stop." >&2
+  echo "$BLOCKED_HINT" >&2
   exit 2
 fi
+[[ -n "$key" ]] && printf '%s\n' "$key" >"$pass_file" 2>/dev/null
 exit 0

@@ -1,4 +1,4 @@
-"""Body of .claude/hooks/gh-comment-guard.sh (run with python3 -I; inputs in GH_CMD, GH_PREFIXES, GH_ROOT).
+"""Body of .claude/hooks/gh-comment-guard.sh (run with python3 -I; inputs in GH_CMD, GH_PREFIXES, GH_CWD).
 
 Every GitHub text an agent posts starts with a bot prefix:
   - gh pr|issue comment|create|review|edit: --body/-b, --body-file/-F and --title/-t (attached short flags too:
@@ -20,7 +20,10 @@ import sys
 
 cmd = os.environ["GH_CMD"]
 prefixes = [p for p in os.environ["GH_PREFIXES"].split("\n") if p.strip()]
-root = os.environ["GH_ROOT"]
+# The shell's working directory as the command runs: starts at GH_CWD, follows `cd`/`pushd`, is restored when a
+# ( subshell ), $( ) or bash -c ends. None = unknown (cd $VAR, cd -, popd): a relative file path is then blocked.
+dirs = [os.environ.get("GH_CWD") or os.getcwd()]
+MARK = "\0"
 norm = lambda t: t.replace("️", "")
 plist = "\n  ".join(prefixes)
 
@@ -71,11 +74,15 @@ def read_file(path, what):
         block(
             f"{what} {path}: write the path literally (no $VAR), so the hook can read the file."
         )
-    full = (
-        path
-        if os.path.isabs(path)
-        else (path if os.path.exists(path) else os.path.join(root, path))
-    )
+    path = os.path.expanduser(path)
+    if os.path.isabs(path):
+        full = path
+    elif dirs[-1] is None:
+        block(
+            f"{what} {path}: a relative path after a `cd` the hook cannot follow (cd $VAR, cd -, popd); use an absolute path."
+        )
+    else:
+        full = os.path.join(dirs[-1], path)
     try:
         with open(full, encoding="utf-8") as f:
             return f.read()
@@ -102,6 +109,8 @@ def split_segments(text):
         if t and set(t) <= set(";&|()"):
             segs.append(cur)
             cur = []
+            # ( and ) open and close a subshell: a marker segment each, so a cd inside does not outlive it.
+            segs.extend([MARK + c] for c in t if c in "()")
             continue
         if t.startswith("`"):
             segs.append(cur)
@@ -123,10 +132,42 @@ def inner(token):
     return token.replace("$(", " ; ").replace("`", " ; ").replace(")", " ; ")
 
 
+def change_dir(seg):
+    """Follow `cd [dir]` / `pushd dir` / `popd` (after NAME=value words, `builtin` or `command`)."""
+    words = [t for t in seg if not ASSIGN.match(t)]
+    while words and words[0] in ("builtin", "command"):
+        words = words[1:]
+    if not words or words[0] not in ("cd", "pushd", "popd"):
+        return
+    args = [w for w in words[1:] if not re.fullmatch(r"-[LPe@]+", w)]
+    if words[0] == "popd" or (
+        args and (args[0] == "-" or "$" in args[0] or "`" in args[0])
+    ):
+        dirs[-1] = None
+    elif dirs[-1] is not None or (args and os.path.isabs(os.path.expanduser(args[0]))):
+        target = os.path.expanduser(args[0]) if args else os.path.expanduser("~")
+        dirs[-1] = os.path.normpath(os.path.join(dirs[-1] or "/", target))
+
+
+def nested(text, depth):
+    """A command that runs in a child shell ($( ), backticks, bash -c, eval in a subshell): its cd stays there."""
+    dirs.append(dirs[-1])
+    process(text, depth)
+    dirs.pop()
+
+
 def process(text, depth=0):
     if depth > 3:
         return
     for seg in split_segments(text):
+        if seg == [MARK + "("]:
+            dirs.append(dirs[-1])
+            continue
+        if seg == [MARK + ")"]:
+            if len(dirs) > 1:
+                dirs.pop()
+            continue
+        change_dir(seg)
         seg = [
             variables.get(VARREF.match(t).group(1), t) if VARREF.match(t) else t
             for t in seg
@@ -151,9 +192,9 @@ def process(text, depth=0):
         c0 = next((os.path.basename(t) for t in seg if not ASSIGN.match(t)), "")
         for k, t in enumerate(seg):
             if ("$(" in t or "`" in t) and not HEREDOC.match(t):
-                process(inner(t), depth + 1)
+                nested(inner(t), depth + 1)
             if c0 in SHELLS and re.fullmatch(r"-[a-z]*c", t) and k + 1 < len(seg):
-                process(seg[k + 1], depth + 1)
+                nested(seg[k + 1], depth + 1)
             if c0 == "eval" and k > 0:
                 process(t, depth + 1)
 

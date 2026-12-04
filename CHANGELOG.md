@@ -7,6 +7,7 @@ summary and source commit; a release moves those lines under a version and tags 
 
 ## [Unreleased]
 
+- 2026-12-04: templates updated (.claude/harness.json, .claude/hooks/block-dangerous.sh, .claude/hooks/selftest.cases +8 more; source `a371c72`)
 - 2026-12-04: harness-setup: fixes from the real-repo trial, sync-install nits from #12 (#15) (scripts/harness-health.sh, scripts/test-check-harness.sh, scripts/test-stop-gate.sh; source `cfc480c`)
 - 2026-12-04: ci: split sync-starter (key only in a push job), SHA-pin every action, pin pip, private-list commit  (.github/workflows/ci.yml, .github/workflows/template-test.yml, .github/workflows/ui-evidence.yml +1 more; source `4f80d2a`)
 - 2026-12-04: templates updated (.claude/harness.json, .claude/hooks/block-dangerous.sh, .claude/hooks/lib/hits.sh +28 more; source `6c59a20`)

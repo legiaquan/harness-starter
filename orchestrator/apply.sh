@@ -59,16 +59,114 @@ if ((${#prefixes[@]})); then
   cat .claude/hooks/gh-comment-guard.sh.new >.claude/hooks/gh-comment-guard.sh && rm .claude/hooks/gh-comment-guard.sh.new
 fi
 
-# 3. settings.json: one PreToolUse Bash entry for the hook; check-harness requires it.
+# 3. settings.json: one PreToolUse Bash entry for the hook; check-harness requires it. Only that entry is inserted
+#    (python3, same lookup as the guard): the rest of the file keeps its formatting, so the diff is the new entry.
+#    Without a working python3 jq writes the file (same content, jq's formatting) and says so.
 # shellcheck disable=SC2016 # the literal $CLAUDE_PROJECT_DIR, expanded by Claude Code
 hook='"$CLAUDE_PROJECT_DIR"/.claude/hooks/gh-comment-guard.sh'
+# find_python: the first python3 that runs: /usr/bin/python3, then each python3 on PATH (an asdf/pyenv shim with no
+# version set fails its probe and is skipped).
+find_python() {
+  local c
+  for c in /usr/bin/python3 $(type -ap python3 2>/dev/null); do
+    [[ -x "$c" ]] && "$c" -c 'import sys' >/dev/null 2>&1 && { echo "$c"; return 0; }
+  done
+  return 1
+}
+# Python (argv: <settings file> <hook command>): find .hooks.PreToolUse (or .hooks, or the root object) by scanning the
+# text, insert the new entry after the last item with that item's indentation, check the result parses to the same JSON
+# as the jq edit would give, write <file>.new.
+ADD_HOOK_PY='
+import json, sys
+path, hook = sys.argv[1], sys.argv[2]
+s = open(path, encoding="utf-8").read()
+entry = {"matcher": "Bash", "hooks": [{"type": "command", "command": hook}]}
+WS = " \t\r\n"
+def ws(i):
+    while i < len(s) and s[i] in WS:
+        i += 1
+    return i
+def string_end(i):
+    i += 1
+    while s[i] != "\"":
+        i += 2 if s[i] == "\\" else 1
+    return i + 1
+def value(i):
+    i = ws(i)
+    c = s[i]
+    if c in "{[":
+        close = "}" if c == "{" else "]"
+        items, j = [], ws(i + 1)
+        if s[j] == close:
+            return (i, j + 1, (c, i, j, items))
+        while True:
+            j = ws(j)
+            if c == "{":
+                ks, ke = j, string_end(j)
+                j = ws(ke)
+                assert s[j] == ":"
+                v = value(j + 1)
+                items.append((json.loads(s[ks:ke]), ks, v))
+            else:
+                v = value(j)
+                items.append((None, v[0], v))
+            j = ws(v[1])
+            if s[j] == ",":
+                j += 1
+                continue
+            assert s[j] == close
+            return (i, j + 1, (c, i, j, items))
+    if c == "\"":
+        return (i, string_end(i), ("lit",))
+    j = i
+    while j < len(s) and s[j] not in WS + ",]}":
+        j += 1
+    return (i, j, ("lit",))
+def insert(node, text):
+    _, open_, close, items = node
+    if not items:
+        return s[: open_ + 1] + text + s[open_ + 1 :]
+    gap = s[open_ + 1 : items[0][1]]
+    sep = ",\n" + gap.rsplit("\n", 1)[1] if "\n" in gap else ", "
+    end = items[-1][2][1]
+    return s[:end] + sep + text + s[end:]
+def member(node, key):
+    for k, _, v in node[3]:
+        if k == key:
+            return v[2]
+    return None
+dump = lambda x: json.dumps(x, ensure_ascii=False)
+root = value(0)[2]
+assert root[0] == "{"
+hooks = member(root, "hooks")
+if hooks is None:
+    new = insert(root, dump("hooks") + ": " + dump({"PreToolUse": [entry]}))
+else:
+    assert hooks[0] == "{"
+    pre = member(hooks, "PreToolUse")
+    if pre is None:
+        new = insert(hooks, dump("PreToolUse") + ": " + dump([entry]))
+    else:
+        assert pre[0] == "["
+        new = insert(pre, dump(entry))
+want = json.loads(s)
+want.setdefault("hooks", {}).setdefault("PreToolUse", []).append(entry)
+assert json.loads(new) == want
+open(path + ".new", "w", encoding="utf-8").write(new)
+'
 if ! jq -e --arg h "$hook" '[.hooks.PreToolUse[]?.hooks[]?.command] | index($h)' .claude/settings.json >/dev/null; then
-  jq --arg h "$hook" '.hooks.PreToolUse = ((.hooks.PreToolUse // []) + [{matcher: "Bash", hooks: [{type: "command", command: $h}]}])' \
-    .claude/settings.json >.claude/settings.json.new
-  mv .claude/settings.json.new .claude/settings.json
+  if py="$(find_python)" && "$py" -I -c "$ADD_HOOK_PY" .claude/settings.json "$hook" 2>/dev/null; then
+    mv .claude/settings.json.new .claude/settings.json
+  else
+    rm -f .claude/settings.json.new
+    echo "orchestrator/apply.sh: no working python3, so jq rewrote .claude/settings.json (same content, jq's formatting)" >&2
+    jq --arg h "$hook" '.hooks.PreToolUse = ((.hooks.PreToolUse // []) + [{matcher: "Bash", hooks: [{type: "command", command: $h}]}])' \
+      .claude/settings.json >.claude/settings.json.new
+    mv .claude/settings.json.new .claude/settings.json
+  fi
 fi
 if [[ -f scripts/check-harness.sh ]] && ! grep -q '^REQUIRED_HOOKS=.*gh-comment-guard\.sh' scripts/check-harness.sh; then
-  sed -i.bak -E 's/^REQUIRED_HOOKS="([^"]*)"/REQUIRED_HOOKS="\1 gh-comment-guard.sh"/' scripts/check-harness.sh && rm scripts/check-harness.sh.bak
+  sed -i.bak -E 's/^REQUIRED_HOOKS="([^"]*)"/REQUIRED_HOOKS="\1 gh-comment-guard.sh"/; s/^REQUIRED_HOOKS=" /REQUIRED_HOOKS="/' scripts/check-harness.sh && rm scripts/check-harness.sh.bak
 fi
 
 # replace_block <file> <start marker> <end marker> <new block file>: drop the old block, append the new one.

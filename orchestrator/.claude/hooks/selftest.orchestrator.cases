@@ -4,6 +4,13 @@
 0|gh-comment-guard.sh|cmd|gh issue comment 7 --body='🤖 **[build-bot]** ok'|issue comment with a prefix (--body=)
 0|gh-comment-guard.sh|cmd|gh issue create -t "🤖 **[build-bot]** x" -b "🤖 **[build-bot]** y"|issue create with a prefix
 0|gh-comment-guard.sh|cmd|gh pr comment 46 --body-file .claude/hooks/fixtures/gh-body-ok.md|body file with prefix
+# A relative --body-file is read from the directory the command is in after an earlier cd on the same line.
+0|gh-comment-guard.sh|cmd|cd .claude/hooks && gh pr comment 46 --body-file fixtures/gh-body-ok.md|body file relative to the dir after cd
+2|gh-comment-guard.sh|cmd|cd .claude/hooks && gh pr comment 46 --body-file .claude/hooks/fixtures/gh-body-ok.md|body file path from the project root after a cd (gh would not find it)
+2|gh-comment-guard.sh|cmd|cd .claude/hooks/fixtures; gh pr comment 46 --body-file gh-body-no-prefix.md|after cd, the file gh reads has no prefix
+0|gh-comment-guard.sh|cmd|(cd .claude/hooks) && gh pr comment 46 --body-file .claude/hooks/fixtures/gh-body-ok.md|a cd inside ( ) does not move the outer command
+0|gh-comment-guard.sh|cmd|x=$(cd .claude && pwd) && gh pr comment 46 --body-file .claude/hooks/fixtures/gh-body-ok.md|a cd inside $( ) does not move the outer command
+2|gh-comment-guard.sh|cmd|cd "$DIR" && gh pr comment 46 --body-file body.md|relative body file after cd to a variable
 0|gh-comment-guard.sh|cmd-nl|gh pr create --title "🤖 **[build-bot]** T" --body "$(cat <<'EOF'\n🤖 **[build-bot]** body\nEOF\n)"|pr create with a quoted heredoc body
 0|gh-comment-guard.sh|cmd|gh pr view 46 --comments|gh pr view is not checked
 0|gh-comment-guard.sh|cmd|gh pr list --search "comment"|gh pr list is not checked

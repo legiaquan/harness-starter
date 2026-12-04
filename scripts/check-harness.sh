@@ -7,8 +7,8 @@
 set -uo pipefail
 
 # ============================== CONFIG ==============================
-# Hooks that must be wired in .claude/settings.json (the guards; the others are optional per settings level).
-REQUIRED_HOOKS="block-dangerous.sh"
+# Hooks that must be wired in .claude/settings.json besides the Bash guard (role bash_guard, below), which always must.
+REQUIRED_HOOKS=""
 # Rule files allowed to load in every session (no `paths:` frontmatter). Every other rule needs `paths:`.
 ALWAYS_LOADED_RULES="lessons-learned.md"
 # Context budget: CLAUDE.md + the files it @-imports + rules without `paths:`, in bytes (a line cap can be dodged
@@ -28,6 +28,8 @@ TEMPLATE_SAMPLES=".env.example .env.sample .env.template"
 # The two lesson files: the always-loaded rule list and the narrative archive (not auto-loaded).
 LESSON_RULES=".claude/rules/lessons-learned.md"
 LESSON_ARCHIVE="docs/lessons.md"
+# Harness checks that CI (.github/workflows/ci.yml) and scripts/verify.sh must both run, as commands (not in a label).
+HARNESS_RUNS=".claude/hooks/selftest.sh scripts/check-harness.sh scripts/test-check-harness.sh scripts/test-stop-gate.sh scripts/test-check-ui-evidence.sh"
 # ============================ END CONFIG ============================
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -35,10 +37,30 @@ cd "$root" || exit 1
 bad=0
 fail() { echo "check-harness: $*"; bad=1; }
 command -v jq >/dev/null || { echo "check-harness: jq is required" >&2; exit 1; }
+# Role files by name. An adopted harness keeps its own names: .claude/harness.json "names" maps a role to its file
+# (written by harness-setup when it adopts a repo, also read by scripts/test-check-harness.sh); a role it does not list
+# keeps the template's name. Roles: bash_guard, edit_guard (.claude/hooks/), writer, reviewer, planner, readonly, judge
+# (.claude/agents/), path_rule (.claude/rules/), ui_evidence (.github/workflows/).
+role() { local v; v="$(jq -r --arg k "$1" '.names[$k] // empty' .claude/harness.json 2>/dev/null)"; echo "${v:-$2}"; }
+BASH_GUARD="$(role bash_guard block-dangerous.sh)"
+REVIEWER=".claude/agents/$(role reviewer reviewer.md)"
 fm() { sed -n '2,/^---$/p' "$1"; } # frontmatter of a markdown file that starts with ---
 # Captured, not piped into grep -q: under pipefail a grep that stops early can fail the pipe on SIGPIPE.
 has_paths() { [[ "$(head -n 1 "$1")" == "---" ]] && grep -q '^paths:' <<<"$(fm "$1")"; }
 ci=.github/workflows/ci.yml
+uie=".github/workflows/$(role ui_evidence ui-evidence.yml)"
+# commands_of <file>: one command per line: indent, a leading "- " and "run:" removed, comment lines and trailing
+# " # comments" dropped. runs_cmd <path> <commands>: some command is <path> or ./<path>, alone or with arguments.
+commands_of() { sed -E 's/^[[:space:]]*(- )?(run:[[:space:]]*)?//; /^#/d; s/[[:space:]]+#.*$//; s/[[:space:]]+$//' "$1"; }
+runs_cmd() { local re="${1//./\\.}"; grep -Eq "^(\./)?${re}([[:space:]].*)?\$" <<<"$2"; }
+# job_names <workflow>: one line per job, its name: or, without one, its id (GitHub then names the check by the id).
+job_names() {
+  awk '/^jobs:/ { j = 1; next }
+    j && /^[^[:space:]#]/ { j = 0 }
+    j && /^  [A-Za-z0-9_-]+:[[:space:]]*$/ { if (id != "") print (nm != "" ? nm : id); id = $1; sub(/:$/, "", id); nm = ""; next }
+    j && id != "" && /^    name:/ { v = $0; sub(/^    name:[[:space:]]*/, "", v); sub(/[[:space:]]+$/, "", v); gsub(/^["\047]|["\047]$/, "", v); nm = v }
+    END { if (id != "") print (nm != "" ? nm : id) }' "$1"
+}
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
@@ -63,7 +85,7 @@ else
     path="${cmd//\"\$CLAUDE_PROJECT_DIR\"\//}"; path="${path%% *}"
     [[ -x "$path" ]] || fail "$s hook '$cmd' does not point at an executable file ($path)"
   done <<<"$wired"
-  for h in $REQUIRED_HOOKS; do
+  for h in $BASH_GUARD $REQUIRED_HOOKS; do
     grep -qF "/.claude/hooks/$h" <<<"$wired" || fail "$s does not wire .claude/hooks/$h (a guard nobody calls protects nothing)"
   done
   deny="$(jq -r '.permissions.deny // [] | .[]' "$s")"
@@ -170,10 +192,10 @@ for a in .claude/agents/*.md; do
     (( n <= MAX_PRELOAD_BYTES )) || fail "$a preloads skill '$sk' ($n bytes, max $MAX_PRELOAD_BYTES): skills: injects the full text; let the agent invoke it instead"
   done < <(sed -n '/^skills:/,/^[A-Za-z]/p' <<<"$f" | sed -nE 's/^[[:space:]]*-[[:space:]]+([^[:space:]#]+).*$/\1/p')
 done
-if [[ ! -f .claude/agents/reviewer.md ]]; then
-  fail ".claude/agents/reviewer.md is missing (branch review before the PR)"
+if [[ ! -f "$REVIEWER" ]]; then
+  fail "$REVIEWER is missing (branch review before the PR)"
 else
-  grep -q 'docs/review-checklist\.md' .claude/agents/reviewer.md || fail ".claude/agents/reviewer.md does not point at docs/review-checklist.md"
+  grep -q 'docs/review-checklist\.md' "$REVIEWER" || fail "$REVIEWER does not point at docs/review-checklist.md"
 fi
 [[ -f docs/review-checklist.md ]] || fail "docs/review-checklist.md is missing (the one review checklist for agents and humans)"
 for sk in .claude/skills/*/SKILL.md; do
@@ -211,17 +233,42 @@ fi
 if [[ ! -f "$ci" ]]; then
   fail "$ci is missing (local hooks can be switched off; CI can't)"
 else
-  grep -Eq 'run:[[:space:]]+(\./)?scripts/verify\.sh' "$ci" || fail "$ci does not run scripts/verify.sh (CI must check what local 'done' checks)"
-  for need in scripts/check-harness.sh .claude/hooks/selftest.sh scripts/test-check-harness.sh; do
-    grep -qF "$need" "$ci" || fail "$ci no longer runs $need"
+  # Commands, not text: a step label, a comment or `true # scripts/x.sh` names a script without running it.
+  ci_cmds="$(commands_of "$ci")"
+  runs_cmd "scripts/verify.sh" "$ci_cmds" || fail "$ci does not run scripts/verify.sh (CI must check what local 'done' checks)"
+  for need in $HARNESS_RUNS; do
+    runs_cmd "$need" "$ci_cmds" || fail "$ci no longer runs $need"
   done
   on_block="$(sed -n '/^on:/,/^[a-z]/p' "$ci")"
   grep -Eq '^[[:space:]]+paths(-ignore)?:' <<<"$on_block" \
     && fail "$ci: a workflow-level paths filter under 'on:' would skip required checks; filter inside a job instead"
+  # A skipped or failing-but-ignored job or step still lets the check pass: no job-level if:, no if: that is always
+  # false, no continue-on-error, and a step that runs a harness check has no if:.
+  ci_jobs="$(sed -n '/^jobs:/,$p' "$ci")"
+  grep -Eq '^    if:' <<<"$ci_jobs" && fail "$ci: a job-level 'if:' can skip a required job (a skipped job counts as passed)"
+  grep -Eq '^[[:space:]]+if:[[:space:]]*(\$\{\{[[:space:]]*)?["'\'']?(false|0)["'\'']?[[:space:]]*(\}\})?[[:space:]]*$' <<<"$ci_jobs" \
+    && fail "$ci: an 'if:' that is always false skips a step or job"
+  grep -Eq '^[[:space:]]+continue-on-error:' <<<"$ci_jobs" && fail "$ci: 'continue-on-error' lets a required job pass while a step fails"
+  step=""
+  check_step() {
+    [[ -z "$step" ]] && return 0
+    local c n
+    c="$(commands_of /dev/stdin <<<"$step")"
+    for n in $HARNESS_RUNS; do
+      if runs_cmd "$n" "$c" && grep -Eq '^        if:' <<<"$step"; then fail "$ci: the step that runs $n has an 'if:' (harness checks run on every PR)"; return 0; fi
+    done
+  }
+  while IFS= read -r line; do
+    if [[ "$line" =~ ^\ \ \ \ \ \ -\  || "$line" =~ ^\ \ [A-Za-z0-9_-]+: ]]; then check_step; step=""; fi
+    step+="$line"$'\n'
+  done <<<"$ci_jobs"
+  check_step
 fi
 if [[ -f scripts/verify.sh ]]; then
-  for need in check-harness.sh selftest.sh; do
-    grep -qF "$need" scripts/verify.sh || fail "scripts/verify.sh no longer runs $need (local done must match CI)"
+  # Command lines, plus the entries of a list it loops over (harness_checks=(...) / harness_checks+=(...)).
+  verify_cmds="$(commands_of scripts/verify.sh; sed -nE 's/^.*harness_checks\+?=\(([^)]*)\).*$/\1/p' scripts/verify.sh | tr ' ' '\n')"
+  for need in $HARNESS_RUNS; do
+    runs_cmd "$need" "$verify_cmds" || fail "scripts/verify.sh no longer runs $need (local done must match CI)"
   done
 fi
 for wf in .github/workflows/*.yml; do
@@ -235,7 +282,6 @@ for wf in .github/workflows/*.yml; do
   top="$(sed -n '/^permissions:/,/^[a-z]/p' "$wf")"
   grep -q 'write' <<<"$top" && fail "$wf: workflow-level permissions must be read-only; grant write per job"
 done
-uie=.github/workflows/ui-evidence.yml
 if [[ ! -f "$uie" ]]; then
   fail "$uie is missing (PRs that change UI must show a screenshot)"
 else
@@ -268,7 +314,7 @@ for r in .claude/rules/*.md; do
 done
 
 # 9. Branch protection requires the names in .github/required-checks.txt: each must be the name of exactly one job in
-#    ci.yml, or renaming a job silently blocks every PR.
+#    ci.yml (its name:, or its id when it has no name:), or renaming a job silently blocks every PR.
 rc=.github/required-checks.txt
 if [[ ! -f "$rc" ]]; then
   fail "$rc is missing (the check names branch protection requires)"
@@ -277,7 +323,7 @@ elif [[ -f "$ci" ]]; then
   while IFS= read -r chk || [[ -n "$chk" ]]; do
     [[ -z "${chk// /}" || "$chk" == \#* ]] && continue
     n_req=$((n_req + 1))
-    hits="$(grep -cxF "    name: $chk" "$ci" || true)"
+    hits="$(job_names "$ci" | grep -cxF -- "$chk" || true)"
     [[ "$hits" == 1 ]] || fail "$ci: required check '$chk' is the name of $hits jobs (need exactly 1). Renaming a job? Update branch protection and $rc in the same change."
   done <"$rc"
   (( n_req > 0 )) || fail "$rc lists no checks"

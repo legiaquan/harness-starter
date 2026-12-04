@@ -12,7 +12,8 @@ set -uo pipefail
 PROTECTED_BRANCHES="main master"
 # Allowed values for core.hooksPath (the repo's git hooks); anything else would switch them off.
 ALLOWED_HOOKS_PATHS=".githooks .husky"
-# One per line: <ERE regex> @@ <reason sent to Claude>. Matched case-insensitively against the whole command.
+# One per line: <ERE regex> @@ <reason sent to Claude>. Matched case-insensitively against the whole command, and
+# against each command segment's words after quote removal (also inside bash -c, eval and $( )), so quotes hide nothing.
 PATTERNS=(
   'rm[[:space:]]+-[a-zA-Z]*(rf|fr) @@ recursive delete without asking: delete specific files or ask a human'
   'DROP[[:space:]]+(TABLE|DATABASE) @@ dropping a table/DB: write a migration and ask a human'
@@ -192,10 +193,15 @@ check_nested() {
   done < <(shell_words <<<"$text")
   check_words "$depth" "${ws[@]+"${ws[@]}"}"
 }
-# check_words <depth> <words...>: the git checks for one segment, then the commands nested in its words.
+# check_words <depth> <words...>: PATTERNS on the segment's words after quote removal (rm -r'f', wrangler "deploy",
+# bash -c 'x "y"'), the git checks, then the commands nested in its words.
 check_words() {
-  local depth="$1" k c0=""; shift
+  local depth="$1" k c0="" entry joined; shift
   (( $# )) || return 0
+  joined="$*"
+  for entry in "${PATTERNS[@]}"; do
+    grep -qiE -- "${entry%% @@ *}" <<<"$joined" && block "${entry#* @@ }"
+  done
   check_git "$@"
   local a=("$@")
   for (( k = 0; k < ${#a[@]}; k++ )); do

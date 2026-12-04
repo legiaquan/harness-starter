@@ -24,19 +24,27 @@ lib_fail() { echo "Blocked by .claude/hooks/gh-comment-guard.sh: .claude/hooks/l
 # shellcheck source=/dev/null # lib/require-jq.sh of the base harness (this file is an overlay until applied)
 source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh" || lib_fail require-jq.sh
 require_jq gh-comment-guard.sh
-CMD="$(jq -r '.tool_input.command // empty')"
+input="$(cat)"
+CMD="$(jq -r '.tool_input.command // empty' <<<"$input")"
 [[ -z "$CMD" ]] && exit 0
+# The directory the command starts in (Claude Code sends it as .cwd; the hook's own cwd otherwise). A relative
+# --body-file is resolved from there, after any `cd` earlier on the same command line.
+START_DIR="$(jq -r '.cwd // empty' <<<"$input")"
+[[ -d "$START_DIR" ]] || START_DIR="$PWD"
 # Fast path: nothing to check unless the command could post text through gh (pr|issue comment|create|review|edit, or
 # gh api). Loose on purpose: gh may be a path, quoted (g''h), a variable ($G) or nested (bash -c, $( )), so the word gh
 # itself is not required; lib/gh_comment_guard.py decides.
 grep -Eq '(pr|issue)[^;&|]*(comment|create|review|edit)|(^|[^A-Za-z])api([^A-Za-z]|$)' <<<"$CMD" || exit 0
 
-PY=/usr/bin/python3
-[[ -x "$PY" ]] || PY="$(command -v python3 || true)"
+# The first python3 that runs: /usr/bin/python3, then each python3 on PATH (an asdf/pyenv shim with no version set
+# fails the probe and is skipped). harness-setup's discover.sh reports the one this picks.
+PY=""
+for c in /usr/bin/python3 $(type -ap python3 2>/dev/null); do
+  [[ -x "$c" ]] && "$c" -c 'import sys' >/dev/null 2>&1 && { PY="$c"; break; }
+done
 if [[ -z "$PY" ]]; then
   echo "BLOCKED by .claude/hooks/gh-comment-guard.sh: python3 is needed to read the gh command and fails closed. Install python3." >&2
   exit 2
 fi
 
-ROOT_DIR="${CLAUDE_PROJECT_DIR:-$(cd "${BASH_SOURCE[0]%/*}/../.." && pwd)}"
-GH_CMD="$CMD" GH_PREFIXES="$PREFIXES" GH_ROOT="$ROOT_DIR" exec "$PY" -I "${BASH_SOURCE[0]%/*}/lib/gh_comment_guard.py"
+GH_CMD="$CMD" GH_PREFIXES="$PREFIXES" GH_CWD="$START_DIR" exec "$PY" -I "${BASH_SOURCE[0]%/*}/lib/gh_comment_guard.py"
