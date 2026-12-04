@@ -502,8 +502,8 @@
 			"level": "advanced",
 			"profile": "orchestrator",
 			"when": {
-				"en": "The guard's 87 selftest cases; apply.sh merges them into .claude/hooks/selftest.cases with your first prefix.",
-				"vi": "87 ca selftest của guard; apply.sh gộp vào .claude/hooks/selftest.cases với prefix đầu tiên của bạn."
+				"en": "The guard's 90 selftest cases; apply.sh merges them into .claude/hooks/selftest.cases with your first prefix.",
+				"vi": "90 ca selftest của guard; apply.sh gộp vào .claude/hooks/selftest.cases với prefix đầu tiên của bạn."
 			}
 		},
 		{
@@ -574,6 +574,134 @@
 			"when": {
 				"en": "Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file).",
 				"vi": "Dữ liệu giả cho một ca selftest của gh-comment-guard (body, review hoặc truy vấn GraphQL đọc từ file)."
+			}
+		},
+		{
+			"path": ".claude/hooks/lib/hits.sh",
+			"part": 6,
+			"level": "advanced",
+			"when": {
+				"en": "Sourced by the blocking hooks: one line per block in .claude/logs/hook-hits.jsonl (hook, rule, time; never the command).",
+				"vi": "Các hook chặn nạp file này: mỗi lần chặn một dòng trong .claude/logs/hook-hits.jsonl (hook, luật, thời điểm; không ghi lệnh)."
+			}
+		},
+		{
+			"path": "scripts/harness-health.sh",
+			"part": 10,
+			"level": "advanced",
+			"when": {
+				"en": "The harness's numbers as JSON (context bytes, selftest cases, lessons automated, CI parity, hook hits) for a scorecard or a team dashboard.",
+				"vi": "Các số của harness dạng JSON (byte context, số ca selftest, lessons đã tự động hoá, CI khớp local, lượt hook chặn) cho scorecard hoặc dashboard của đội."
+			}
+		},
+		{
+			"path": ".claude/harness.json",
+			"part": 10,
+			"level": "advanced",
+			"when": {
+				"en": "Records the starter version, profile and customizations this harness was built from, so an upgrade is a list of changes.",
+				"vi": "Ghi phiên bản starter, profile và phần tuỳ biến mà harness được dựng từ, để nâng cấp chỉ là danh sách thay đổi."
+			}
+		},
+		{
+			"path": ".claude/skills/new-agent/SKILL.md",
+			"part": 7,
+			"level": "advanced",
+			"when": {
+				"en": "Adding a subagent later: walks the tool decision tree (write? docs? LSP? browser? data? web? preload? lookup?), then check-harness.",
+				"vi": "Thêm subagent về sau: đi cây quyết định công cụ (ghi? tài liệu? LSP? trình duyệt? dữ liệu? web? nạp sẵn? tra cứu?), rồi chạy check-harness."
+			}
+		},
+		{
+			"path": "orchestrator/scripts/check-pr-contract.sh",
+			"part": 15,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The orchestrator profile's measurement contract in CI: PR title starts with a bot prefix, every commit has a Co-Authored-By: Claude trailer.",
+				"vi": "Hợp đồng đo của profile orchestrator trong CI: tiêu đề PR có prefix bot, mọi commit có trailer Co-Authored-By: Claude."
+			}
+		},
+		{
+			"path": "orchestrator/.github/workflows/pr-contract.yml",
+			"part": 15,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Runs check-pr-contract.sh on every PR (copied by orchestrator/apply.sh).",
+				"vi": "Chạy check-pr-contract.sh trên mọi PR (orchestrator/apply.sh chép vào)."
+			}
+		},
+		{
+			"path": "addons/graphify/README.md",
+			"part": 5,
+			"level": "advanced",
+			"when": {
+				"en": "Optional code knowledge graph: when it is worth it, what it costs, and how it fits the harness without growing CLAUDE.md.",
+				"vi": "Knowledge graph của code (tuỳ chọn): khi nào đáng dùng, tốn gì, và cách lắp vào harness mà không làm phình CLAUDE.md."
+			}
+		},
+		{
+			"path": "addons/graphify/apply.sh",
+			"part": 5,
+			"level": "advanced",
+			"when": {
+				"en": "After graphify's own install: moves its sections into rule files, guards its hooks, gitignores graphify-out/. Idempotent.",
+				"vi": "Sau khi graphify tự cài: chuyển section của nó sang rule file, bọc hook, gitignore graphify-out/. Chạy lại không đổi gì."
+			}
+		},
+		{
+			"path": "addons/graphify/.claude/rules/graphify.md",
+			"part": 5,
+			"level": "advanced",
+			"when": {
+				"en": "graphify's rules for Claude, scoped to code files and counted in the context budget.",
+				"vi": "Luật graphify cho Claude, chỉ nạp với file code và tính vào ngân sách context."
+			}
+		},
+		{
+			"path": "addons/graphify/.agents/rules/graphify.md",
+			"part": 5,
+			"level": "advanced",
+			"when": {
+				"en": "graphify's rules for Antigravity (.agents/), the same content.",
+				"vi": "Luật graphify cho Antigravity (.agents/), cùng nội dung."
+			}
+		},
+		{
+			"path": "addons/graphify/.claude/hooks/graphify-guard.sh",
+			"part": 6,
+			"level": "advanced",
+			"when": {
+				"en": "Wraps graphify hook-guard: does nothing where graphify is missing, never --strict.",
+				"vi": "Bọc graphify hook-guard: không làm gì khi máy chưa cài graphify, không bao giờ --strict."
+			}
+		},
+		{
+			"path": "addons/graphify/graphify.cases",
+			"part": 6,
+			"level": "advanced",
+			"when": {
+				"en": "The guard's selftest cases (graphify missing: exit 0); apply.sh merges them.",
+				"vi": "Ca selftest của guard (thiếu graphify: exit 0); apply.sh gộp vào."
+			}
+		},
+		{
+			"path": "addons/graphify/graphify-hooks.json",
+			"part": 6,
+			"level": "advanced",
+			"when": {
+				"en": "The guarded hook entries apply.sh puts in .claude/settings.json in place of the raw ones.",
+				"vi": "Các hook đã bọc mà apply.sh đặt vào .claude/settings.json thay cho hook gốc."
+			}
+		},
+		{
+			"path": "addons/graphify/.graphifyignore",
+			"part": 5,
+			"level": "advanced",
+			"when": {
+				"en": "What graphify must never read or send to a model: secrets, keystores, large images and build output.",
+				"vi": "Những gì graphify không được đọc hay gửi lên model: secret, keystore, ảnh lớn, thư mục build."
 			}
 		},
 		{
@@ -722,8 +850,8 @@
 			"level": "advanced",
 			"profile": "orchestrator",
 			"when": {
-				"en": "190 block/allow cases for the shared guard; run it after every guard change.",
-				"vi": "190 ca chặn/cho qua của guard chung; chạy sau mỗi lần sửa guard."
+				"en": "212 block/allow cases for the shared guard; run it after every guard change.",
+				"vi": "212 ca chặn/cho qua của guard chung; chạy sau mỗi lần sửa guard."
 			}
 		},
 		{

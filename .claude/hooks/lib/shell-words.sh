@@ -86,9 +86,10 @@ brace_expand() {
 #     line keeps it (`cat <<EOF | bash`, `bash -c "$(cat <<EOF`, `python3 - <<EOF`), so does a line that continues
 #     (ends in | && || \), a heredoc inside $( or ` whose closing line is not all text consumers either, and a
 #     $( or ` in command position (`$(cat <<EOF`, `x; \`cat <<EOF\``): its output runs as a command.
-#   - A body written to a file (> f, tee f) comes back as soon as a later line could run it: anything but text
-#     consumers, gh and plain git commands (bash x*.sh, bash 'x'.sh, a loop, ./x.sh, source x.sh); a target with $ or `
-#     or in a hooks dir keeps it from the start.
+#   - A body written to a file (> f, tee f) comes back when a later line could execute it (fails closed): any shell or
+#     interpreter word on the line (with wrappers, bash -c "$(cat x)", bash $(echo x)), eval, xargs, exec, a . command,
+#     a copy or move of the file, a path naming it, or $VAR given it. Reading it back as text ($(cat x.md) into a
+#     variable or a flag value, --body-file x.md) keeps it stripped. A target with $ or ` or in a hooks dir keeps it.
 #   - An unquoted delimiter also keeps body lines with $( or a backtick (the shell runs those).
 # Selftest cases: "heredoc" in .claude/hooks/selftest.cases.
 strip_heredoc_bodies() {
@@ -121,16 +122,13 @@ strip_heredoc_bodies() {
           }
           gsub(/["\047\\]/, "", sub1)
           if (sub1 == "commit" || sub1 == "tag") continue
-          # lax: deciding whether a later line can run a file a body was written to; these git commands run only the hooks
-          # of the repo (a body written into a hooks dir is never stripped).
-          if (lax && sub1 ~ /^(push|pull|fetch|status|log|diff|show|add|branch|switch|checkout|restore|rev-parse|remote|ls-files|stash|reset|merge|rebase)$/) continue
-          return 0
+                    return 0
         }
         if (w[1] == "gh") {
           sub1 = ""
           for (k = 2; k <= nw; k++) { if (w[k] ~ /^-/) { if (w[k] == "-R" || w[k] == "--repo") k++; continue } sub1 = w[k]; break }
           gsub(/["\047\\]/, "", sub1)
-          if (lax || sub1 == "pr" || sub1 == "issue" || sub1 == "api" || sub1 == "release") continue
+          if (sub1 == "pr" || sub1 == "issue" || sub1 == "api" || sub1 == "release") continue
           return 0
         }
         return 0
@@ -157,6 +155,33 @@ strip_heredoc_bodies() {
         b = t; break
       }
       return (b == "" || b ~ /[;&|(`{!]$/ || b ~ /(^|[ \t])(then|do|else|time|exec)$/)
+    }
+    # runs(s, t): line s may execute the file t that a body was written to. Fails closed: any shell or interpreter word
+    # on the line (also behind timeout/nice/env/nohup/sudo/stdbuf, as bash -c "$(cat t)" or bash $(echo t)), eval,
+    # xargs, exec, a . command, a copy/move/link of t (cp, mv, ln, install, rsync), a path in command position that names
+    # t (or has a glob or $), and a command from a variable whose first argument names t. What stays text: plain reads
+    # ($(cat t) as a flag value or into a variable, --body-file t, --spec-file t, commit -F t) with no shell on the line.
+    function runs(s, t,   n, i, p, w, nw, k, a, c0, m, x) {
+      gsub(/["\047\\]/, "", s)
+      if (s ~ /(^|[^A-Za-z0-9_.-])(eval|xargs|exec|source|(ba|z|da|k|fi)?sh|python[0-9.]*|node|perl|ruby|bun|deno|php|lua)([^A-Za-z0-9_.-]|$)/) return 1
+      gsub(/\$\(/, "(", s); gsub(/\|\||&&/, ";", s)
+      n = split(s, p, /[;&|(`)]/)
+      for (i = 1; i <= n; i++) {
+        nw = split(p[i], w, /[ \t]+/); k = 1
+        while (k <= nw && (w[k] == "" || w[k] ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || w[k] ~ /^(sudo|env|command|nohup|time|nice|timeout|stdbuf|do|then|else|if|while|until|!|{)$/)) k++
+        if (k > nw) continue
+        c0 = w[k]; m = c0; sub(/.*\//, "", m)
+        if (m == ".") return 1
+        if (c0 ~ /^\$/) {  # a command from a variable ($SHELL x.sh): its first argument decides, not a CLI subcommand
+          for (a = k + 1; a <= nw && w[a] ~ /^-/; a++) ;
+          if (a <= nw) { x = w[a]; sub(/.*\//, "", x); if (x == t || w[a] ~ /[$*?[]/) return 1 }
+          continue
+        }
+        if (c0 ~ /\// && (m == t || c0 ~ /[$*?[]/)) return 1
+        if (m ~ /^(cp|mv|ln|install|rsync)$/)
+          for (a = k + 1; a <= nw; a++) { x = w[a]; sub(/.*\//, "", x); if (x == t || w[a] ~ /[$*?[]/) return 1 }
+      }
+      return 0
     }
     function continues(s) { sub(/[ \t]+$/, "", s); return s ~ /(\||&&|\\)$/ }
     function flush() { if (buf != "") printf "%s", buf; buf = "" }
@@ -222,7 +247,7 @@ strip_heredoc_bodies() {
       }
     }
     nostrip { print; next }
-    !inhd && nsaved && !pend { lax = 1; if (!textonly($0)) restore(); lax = 0 }
+    !inhd && nsaved && !pend { for (t in saved) if (runs($0, t)) { printf "%s", saved[t]; delete saved[t] } }
     pend {
       pend = 0
       if (!textonly($0) || continues($0)) flush(); else drop()

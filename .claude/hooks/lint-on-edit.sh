@@ -5,8 +5,10 @@
 set -euo pipefail
 
 # Without jq the file path would read as empty and nothing would be checked: fail closed instead.
+# A lib that does not load (syntax error, missing file) would leave every check empty: fail closed.
+lib_fail() { echo "Blocked by .claude/hooks/lint-on-edit.sh: .claude/hooks/lib/$1 did not load (bash -n it), so this hook fails closed." >&2; exit 2; }
 # shellcheck source-path=SCRIPTDIR source=lib/require-jq.sh
-source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh"
+source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh" || lib_fail require-jq.sh
 require_jq lint-on-edit.sh
 input=$(cat)
 file=$(jq -r '.tool_input.file_path // empty' <<<"$input")

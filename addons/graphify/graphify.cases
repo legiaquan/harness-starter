@@ -1,0 +1,2 @@
+0|graphify-guard.sh|nojq-cmd|ls|graphify not installed: the guard does nothing
+0|graphify-guard.sh|nojq-file|src/app.ts|graphify not installed: reads pass

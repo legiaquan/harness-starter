@@ -24,8 +24,10 @@ input=$(cat)
 # Already blocked once this turn and still red → let it stop, to avoid an endless loop (the agent will report a
 # blocker). Read with a plain match first, so a missing jq can never loop the gate forever.
 [[ "$input" =~ \"stop_hook_active\"[[:space:]]*:[[:space:]]*true ]] && exit 0
+# A lib that does not load (syntax error, missing file) would leave every check empty: fail closed.
+lib_fail() { echo "Blocked by .claude/hooks/stop-gate.sh: .claude/hooks/lib/$1 did not load (bash -n it), so this hook fails closed." >&2; exit 2; }
 # shellcheck source-path=SCRIPTDIR source=lib/require-jq.sh
-source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh"
+source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh" || lib_fail require-jq.sh
 require_jq stop-gate.sh
 [[ "$(jq -r '.stop_hook_active // false' <<<"$input")" == "true" ]] && exit 0
 

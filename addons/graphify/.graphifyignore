@@ -1,0 +1,27 @@
+# graphify sends docs, PDFs and images to a model when it builds the graph: never secrets, never large binaries.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+GoogleService-Info.plist
+.npmrc
+secrets/
+.claude/logs/
+graphify-out/
+node_modules/
+dist/
+build/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.mp4
+*.zip

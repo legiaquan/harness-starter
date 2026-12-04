@@ -19,8 +19,10 @@ PREFIXES='🧭 **[lead]**
 🛡️ **[review-bot]**'
 # ============================ END CONFIG ============================
 
+# A lib that does not load (syntax error, missing file) would leave every check empty: fail closed.
+lib_fail() { echo "Blocked by .claude/hooks/gh-comment-guard.sh: .claude/hooks/lib/$1 did not load (bash -n it), so this hook fails closed." >&2; exit 2; }
 # shellcheck source=/dev/null # lib/require-jq.sh of the base harness (this file is an overlay until applied)
-source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh"
+source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh" || lib_fail require-jq.sh
 require_jq gh-comment-guard.sh
 CMD="$(jq -r '.tool_input.command // empty')"
 [[ -z "$CMD" ]] && exit 0

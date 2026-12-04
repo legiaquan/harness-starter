@@ -9,7 +9,7 @@ Nothing here is needed for a single developer with one agent.
 |---|---|
 | `.claude/hooks/gh-comment-guard.sh` (+ `lib/gh_comment_guard.py`, needs `python3`) | Every PR title, comment and review starts with the author's bot prefix, so people and bots see who wrote what, and metrics can count PRs per bot. The prefix list is configurable. |
 | A block in `AGENTS.md` (`AGENTS.orchestrator.md`) | Workers send `BLOCKED: <question>` back to the bot that dispatched them; done = the harness gate; branch protection + the review bot's status are the merge gate; never self-merge; workers that write run on a strong model. |
-| Selftest cases (`.claude/hooks/selftest.orchestrator.cases`) | 87 cases for the guard, merged into `.claude/hooks/selftest.cases`, so CI checks the guard like every other hook. |
+| Selftest cases (`.claude/hooks/selftest.orchestrator.cases`) | 90 cases for the guard, merged into `.claude/hooks/selftest.cases`, so CI checks the guard like every other hook. |
 
 Apply it from the repo root, once the standalone harness is in place:
 

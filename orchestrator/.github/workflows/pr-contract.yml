@@ -1,0 +1,26 @@
+# orchestrator profile: PR title prefix + commit trailers (scripts/check-pr-contract.sh). Copied by orchestrator/apply.sh.
+name: pr-contract
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-contract:
+    name: PR contract (bot prefix, Co-Authored-By trailer)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: scripts/check-pr-contract.sh
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}

@@ -11,6 +11,8 @@
 #         main-cmd → like cmd, with CLAUDE_PROJECT_DIR = a throwaway git repo whose current branch is main
 #         nojq-<kind> → like <kind> (file|cmd|stop), but the hook runs with a PATH that has bash and a few core tools
 #                    and no jq: every hook that reads JSON must fail closed (.claude/hooks/lib/require-jq.sh)
+#         badlib-<kind> → like <kind>, but the hook runs from a copy of .claude/hooks whose lib/*.sh files all start
+#                    with a syntax error: a hook whose lib does not load must fail closed (exit 2), never check nothing
 set -uo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -18,13 +20,19 @@ cases="$root/.claude/hooks/selftest.cases"
 [[ -f "$cases" ]] || { echo "missing $cases" >&2; exit 1; }
 command -v jq >/dev/null || { echo "selftest: jq is required" >&2; exit 1; }
 
+# Blocks during the self-test are not real hits: keep them out of .claude/logs/hook-hits.jsonl.
+export HARNESS_HITS_LOG="${HARNESS_HITS_LOG:-off}"
 pass=0; fail=0
 while IFS= read -r line || [[ -n "$line" ]]; do
   [[ -z "${line// /}" || "$line" == \#* ]] && continue
   if [[ "$line" == *$'\t'* ]]; then sep=$'\t'; else sep='|'; fi
   IFS="$sep" read -r want hook kind value label <<<"$line"
-  run_path="$PATH"; project_dir="$root"; tmp_dir=""
-  if [[ "$kind" == nojq-* ]]; then
+  run_path="$PATH"; project_dir="$root"; tmp_dir=""; hooks_dir="$root/.claude/hooks"
+  if [[ "$kind" == badlib-* ]]; then
+    kind="${kind#badlib-}"; tmp_dir="$(mktemp -d)"
+    cp -R "$hooks_dir" "$tmp_dir/hooks" && hooks_dir="$tmp_dir/hooks"
+    for f in "$hooks_dir"/lib/*.sh; do { echo 'fi'; cat "$f"; } >"$f.tmp" && mv "$f.tmp" "$f"; done
+  elif [[ "$kind" == nojq-* ]]; then
     kind="${kind#nojq-}"; tmp_dir="$(mktemp -d)"
     for tool in bash cat git grep sed tr head dirname basename mktemp rm; do
       p="$(command -v "$tool")" && ln -s "$p" "$tmp_dir/$tool"
@@ -42,7 +50,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     stop) json="$(jq -cn --argjson a "$value" '{hook_event_name:"Stop",stop_hook_active:$a}')" ;;
     *) echo "  FAIL  bad kind '$kind' in: $line"; fail=$((fail + 1)); continue ;;
   esac
-  out="$(cd "$project_dir" && printf '%s' "$json" | CLAUDE_PROJECT_DIR="$project_dir" PATH="$run_path" "$root/.claude/hooks/$hook" 2>&1)"
+  out="$(cd "$project_dir" && printf '%s' "$json" | CLAUDE_PROJECT_DIR="$project_dir" PATH="$run_path" "$hooks_dir/$hook" 2>&1)"
   got=$?
   [[ -n "$tmp_dir" ]] && rm -rf "$tmp_dir"
   if [[ "$got" == "$want" ]]; then

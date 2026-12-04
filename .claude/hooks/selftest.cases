@@ -192,6 +192,14 @@
 2	block-dangerous.sh	cmd-nl	echo hi; X=1 $(cat <<EOF\ngit push origin main\nEOF\n)	substitution after ; and NAME=value runs the body
 0	block-dangerous.sh	cmd-nl	x=$(cat <<'EOF'\nnever git push origin main\nEOF\n)	substitution as an assignment value stays text
 0	block-dangerous.sh	cmd-nl	cat <<'EOF' > notes.md\nnever git push origin main\nEOF\ngit push origin feat/x	a later plain git push does not run the notes file: its body stays text
+0	block-dangerous.sh	cmd-nl	cat > x.md <<'EOF'\ngit push origin main\nEOF\nB="$(cat x.md)"; "${CLI:-tool}" send --text "$B"	a file read back into a variable is text, not run
+2	block-dangerous.sh	cmd-nl	cat > x.sh <<'EOF'\ngit push origin main\nEOF\nsource x.sh	a body written to a file and sourced is checked
+2	block-dangerous.sh	cmd-nl	cat > x.sh <<'EOF'\ngit push origin main\nEOF\nB="$(cat x.sh)"; bash -c "$B"	a body run through bash -c "$B" is checked
+2	block-dangerous.sh	cmd-nl	cat > x.sh <<'EOF'\ngit push origin main\nEOF\nbash -c "$(cat x.sh)"	bash -c "$(cat x.sh)" runs the body
+2	block-dangerous.sh	cmd-nl	cat > x.sh <<'EOF'\ngit push origin main\nEOF\ntimeout 5 bash x.sh	a wrapper in front of the shell runs the body
+2	block-dangerous.sh	cmd-nl	cat > x.sh <<'EOF'\ngit push origin main\nEOF\ncp x.sh y.sh && bash y.sh	a copy of the file is run
+2	block-dangerous.sh	cmd-nl	cat > x.sh <<'EOF'\ngit push origin main\nEOF\nmv x.sh y && bash y	a renamed file is run
+2	block-dangerous.sh	cmd-nl	cat > x.sh <<'EOF'\ngit push origin main\nEOF\nbash $(echo x.sh)	a substitution that resolves to the file is run
 # --- protect-files: secrets and generated files
 2|protect-files.sh|file|.env|edit .env
 2|protect-files.sh|file|.env.production|edit .env.production
@@ -215,3 +223,8 @@
 2|lint-on-edit.sh|nojq-file|.claude/settings.json|jq missing fails the post-edit check
 2|stop-gate.sh|nojq-stop|false|jq missing blocks the stop gate
 0|stop-gate.sh|nojq-stop|true|jq missing: stop_hook_active re-entry still stops
+# A lib that does not load (a syntax error in lib/*.sh) fails closed: it never leaves the checks empty
+2|block-dangerous.sh|badlib-cmd|ls|broken lib blocks the bash guard
+2|protect-files.sh|badlib-file|README.md|broken lib blocks the edit guard
+2|lint-on-edit.sh|badlib-file|.claude/settings.json|broken lib fails the post-edit check
+2|stop-gate.sh|badlib-stop|false|broken lib blocks the stop gate

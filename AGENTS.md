@@ -3,6 +3,8 @@
 <!-- Template AGENTS.md: an open standard read by Claude Code (via @AGENTS.md in CLAUDE.md), Codex and Cursor.
      Every repeated agent mistake → add a line here, or better: a hook/test (see docs/lessons.md). -->
 
+Precedence: this repo's rules (AGENTS.md, CLAUDE.md, `.claude/rules/`) win over skills from plugins; when they disagree, follow the repo and say so.
+
 ## Conventions
 - Python 3.12, full type hints, clean `ruff` + `mypy`. No `# type: ignore` without a stated reason.
 - Every MCP tool: strict JSON schema; errors return `{error, hint}` so the model knows what to do next.

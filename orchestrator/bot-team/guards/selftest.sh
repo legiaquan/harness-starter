@@ -296,6 +296,95 @@ runmcp block $X 'async () => cloudflare.request({method:"POST", path:"/accounts/
 runmcp block $X 'async () => cloudflare.request({method:"POST", path:"/accounts/a/d1/database/x/query", body:{sql:"DELETE FROM events WHERE 1=1"}})'
 runmcp allow $X 'async () => cloudflare.request({method:"POST", path:"/accounts/a/d1/database/x/query", body:{sql: atob("U0VMRUNUIDE=")}})'
 
+# ===== A heredoc written to a file is text until that file is executed (false positive seen on a live guard) =====
+run allow "$W" "cat > x.md <<'EOF'
+Never run $G.
+EOF
+B=\"\$(cat x.md)\"
+coord msg send --text \"\$B\""
+run allow "$W" "cat > x.md <<'EOF'
+Never run $G.
+EOF
+gh pr comment 5 --body-file x.md"
+run allow "$W" "cat > spec.md <<'EOF'
+The worker must never run $G.
+EOF
+coord worker start --spec-file spec.md"
+run allow "$W" "cat > x.md <<'EOF'
+$G is blocked
+EOF
+head -n 3 x.md"
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+source x.sh"
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+. ./x.sh"
+run block "$W" "cat > x.py <<'EOF'
+import os; os.system('$G')
+EOF
+python3 x.py"
+run block "$W" "cat > x <<'EOF'
+$G
+EOF
+chmod +x x && ./x"
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+eval \"\$(cat x.sh)\""
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+B=\"\$(cat x.sh)\"; bash -c \"\$B\""
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+cat x.sh | sh"
+# ... with the coordinator CLI started through a variable (these blocked on the previous rule: exit 2 -> 0)
+run allow "$W" "cat > x.md <<'EOF'
+Never run $G.
+EOF
+B=\"\$(cat x.md)\"; \"\${COORD_CLI:-coord}\" msg send --text \"\$B\""
+run allow "$W" "cat > spec.md <<'EOF'
+The worker must never run $G.
+EOF
+\"\${COORD_CLI:-coord}\" worker start --item 5 \\
+  --spec-file spec.md"
+run allow "$W" "cat > x.md <<'EOF'
+Never run $G.
+EOF
+O=\"\${COORD_CLI:-coord}\"; \"\$O\" item comment 5 --text \"\$(cat x.md)\""
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+\$SHELL x.sh"
+# ... and every way a later line can still run it (second review: these 5 were allowed by the narrower rule)
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+bash -c \"\$(cat x.sh)\""
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+timeout 5 bash x.sh"
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+cp x.sh y.sh && bash y.sh"
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+mv x.sh y && bash y"
+run block "$W" "cat > x.sh <<'EOF'
+$G
+EOF
+bash \$(echo x.sh)"
+# --force-with-lease / --force-if-includes: blocked only to main or master
+run allow "$W" "git push --force-if-includes --force-with-lease origin feat/x"
+run block "$W" "git push --force-with-lease origin master"
+
 # Hits log: written, no command text, never through a symlink
 hits="$T/hits/hits.jsonl"
 if [ -s "$hits" ] && jq -e 'has("ts") and has("rule") and (has("cmd") | not)' "$hits" >/dev/null; then

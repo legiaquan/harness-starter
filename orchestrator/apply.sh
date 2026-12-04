@@ -8,7 +8,10 @@
 #   3. wires the hook in .claude/settings.json (PreToolUse, matcher Bash) and adds it to check-harness REQUIRED_HOOKS
 #   4. puts the profile's selftest cases into .claude/hooks/selftest.cases (between markers, replaced on re-run)
 #   5. puts orchestrator/AGENTS.orchestrator.md into AGENTS.md (between markers, replaced on re-run)
-# Undo: git checkout -- .claude AGENTS.md scripts/check-harness.sh, and delete the three copied hook files.
+#   6. adds the measurement contract: scripts/check-pr-contract.sh + .github/workflows/pr-contract.yml (bot prefix in
+#      the PR title, Co-Authored-By: Claude trailer on every commit)
+# Undo: git checkout -- .claude AGENTS.md scripts/check-harness.sh, and delete the copied hook files,
+# scripts/check-pr-contract.sh and .github/workflows/pr-contract.yml.
 set -euo pipefail
 
 src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -87,6 +90,11 @@ rm .claude/hooks/selftest.profile-block.tmp
 
 # 5. AGENTS.md
 replace_block AGENTS.md "<!-- orchestrator-profile:start" "<!-- orchestrator-profile:end -->" "$src/AGENTS.orchestrator.md"
+
+# 6. measurement contract
+mkdir -p scripts .github/workflows
+cp "$src/scripts/check-pr-contract.sh" scripts/check-pr-contract.sh && chmod +x scripts/check-pr-contract.sh
+cp "$src/.github/workflows/pr-contract.yml" .github/workflows/pr-contract.yml
 
 echo "orchestrator profile applied: hook wired, $(grep -c '^[0-9]' "$src/.claude/hooks/selftest.orchestrator.cases") selftest cases, AGENTS.md block."
 echo "Next: .claude/hooks/selftest.sh && scripts/check-harness.sh"

@@ -89,3 +89,8 @@
 2|gh-comment-guard.sh|cmd|gh api https://api.github.com/repos/o/r/issues/1/comments -f body=plain|full-URL REST endpoint
 0|gh-comment-guard.sh|cmd|gh api graphql -f query='query($o: String!) { repository(owner: $o, name: "r") { id } }' -F o=x|graphql query with $variables in single quotes
 0|gh-comment-guard.sh|cmd|gh pr comment 1 --body '🤖 **[build-bot]** costs $5'|literal $ in a single-quoted body (review of #9)
+# --- gh-comment-guard: prefix scope is comments, reviews, issues and PRs only; release notes and squash-merge messages
+#     carry the model trailer and the PR link instead
+0|gh-comment-guard.sh|cmd|gh release create v1.2.0 --title 'v1.2.0' --notes 'Fixes the login flow'|release notes need no bot prefix
+0|gh-comment-guard.sh|cmd|gh pr merge 12 --squash --subject 'feat: login (#12)' --body 'Co-Authored-By: Claude'|squash-merge message needs no bot prefix
+2|gh-comment-guard.sh|badlib-cmd|gh pr comment 46 --body x|broken lib blocks the gh comment guard

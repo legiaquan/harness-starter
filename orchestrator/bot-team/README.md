@@ -20,4 +20,4 @@ explicit model and the start confirmation is checked; memory keeps only the owne
 (procedures live in skills, code rules in the repo harness); a repeated mistake becomes a machine check; the owner is
 asked only about product, cost and what cannot be undone.
 
-Check the guard after every change: `guards/selftest.sh` (190 cases: one block and one allow per rule, and a ratchet case for every bypass found in review).
+Check the guard after every change: `guards/selftest.sh` (212 cases: one block and one allow per rule, and a ratchet case for every bypass found in review).

@@ -31,18 +31,26 @@ SECRET_OK_GIT='status check-ignore ls-files'
 SECRET_SAMPLES='.env .env.local .env.production .npmrc x.pem x.key x.p12 x.pfx x.jks x.keystore id_rsa id_dsa id_ecdsa id_ed25519'
 # ============================ END CONFIG ============================
 
+# A lib that does not load (syntax error, missing file) would leave every check empty: fail closed.
+lib_fail() { echo "Blocked by .claude/hooks/block-dangerous.sh: .claude/hooks/lib/$1 did not load (bash -n it), so this hook fails closed." >&2; exit 2; }
 # shellcheck source-path=SCRIPTDIR source=lib/require-jq.sh
-source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh"
+source "${BASH_SOURCE[0]%/*}/lib/require-jq.sh" || lib_fail require-jq.sh
 require_jq block-dangerous.sh
 # shellcheck source-path=SCRIPTDIR source=lib/shell-words.sh
-source "${BASH_SOURCE[0]%/*}/lib/shell-words.sh"
+source "${BASH_SOURCE[0]%/*}/lib/shell-words.sh" || lib_fail shell-words.sh
+# shellcheck source-path=SCRIPTDIR source=lib/hits.sh
+source "${BASH_SOURCE[0]%/*}/lib/hits.sh" || lib_fail hits.sh
+# The awk programs in lib/shell-words.sh fail on their own (an awk error is not a bash error): probe once, and check
+# that stripping printed something.
+[[ "$(shell_words <<<'a "b c"' 2>/dev/null)" == $'W\tL\ta\nW\tL\tb c\nS' ]] || lib_fail shell-words.sh
 cmd="$(jq -r '.tool_input.command // empty')"
 [[ -z "$cmd" ]] && exit 0
 # The body of a heredoc that only text consumers read (git commit -F - <<'EOF', cat <<'EOF' > notes.md) is text, not a
 # command; a body fed to a shell or interpreter is kept (lib/shell-words.sh, fails closed).
-run="$(strip_heredoc_bodies <<<"$cmd")"
+run="$(strip_heredoc_bodies <<<"$cmd")" && [[ -n "$run" ]] || lib_fail shell-words.sh
 
 block() {
+  log_hit block-dangerous "$*"
   echo "Blocked by .claude/hooks/block-dangerous.sh: $*." >&2
   echo "Command: $cmd" >&2
   exit 2
