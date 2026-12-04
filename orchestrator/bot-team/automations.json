@@ -1,0 +1,53 @@
+{
+  "about": "The 6 standard automations of a bot team. bot-setup audit looks each one up by the keyword in its name (bot-setup.json: automations). Create them with the coordinator's automation command; its list of trigger events names the GitHub ones used here. Replace <...>.",
+  "automations": [
+    {
+      "keyword": "review",
+      "name": "Auto-review new PRs",
+      "bot": "review",
+      "trigger": { "event": "github.pr_opened", "in": ["<owner/repo>"] },
+      "model": "<strong model>",
+      "prompt": "A pull request was opened in a repo in your scope. Review it with your pr-review skill: shared checklist, real runs on the head SHA, verdict, the review status check on that SHA, merge only when pr-review allows."
+    },
+    {
+      "keyword": "CI",
+      "name": "Report CI failures",
+      "bot": "review",
+      "trigger": { "event": "github.pr_pushed", "in": ["<owner/repo>"] },
+      "model": "<light model>",
+      "prompt": "New commits were pushed. When a required check fails on the new head, find the failing step and the log lines, and report the cause with links to the bot that owns the PR (by its title prefix). Never open a fix PR."
+    },
+    {
+      "keyword": "worktree",
+      "name": "Clean worktree when a PR merges or closes",
+      "bot": "lead",
+      "trigger": { "event": "github.pr_merged", "in": ["<owner/repo>"] },
+      "model": "<light model>",
+      "prompt": "A PR was merged or closed. Run the worktree-cleanup skill for that repo and PR; report removed, kept (with reasons) and synced."
+    },
+    {
+      "keyword": "dashboard",
+      "name": "Update the dashboard",
+      "bot": "lead",
+      "trigger": { "rrule": "FREQ=DAILY;BYHOUR=8;BYMINUTE=0" },
+      "model": "<mid model>",
+      "prompt": "Refresh the team dashboard data (dashboard.example.json format): per-repo harness score, open PRs, CI first-pass rate, cost per PR, guard hits. Change nothing else."
+    },
+    {
+      "keyword": "weekly",
+      "name": "Weekly team report",
+      "bot": "lead",
+      "trigger": { "rrule": "FREQ=WEEKLY;BYDAY=MO;BYHOUR=9;BYMINUTE=0" },
+      "model": "<strong model>",
+      "prompt": "Write the weekly report for the owner: what merged, what is blocked and on whom, the dashboard numbers against last week, the bot-setup audit score, and at most 3 decisions the owner needs to make."
+    },
+    {
+      "keyword": "prune",
+      "name": "Monthly: prune one rule",
+      "bot": "lead",
+      "trigger": { "rrule": "FREQ=MONTHLY;BYMONTHDAY=1;BYHOUR=10;BYMINUTE=0" },
+      "model": "<strong model>",
+      "prompt": "Pick one prose rule (SOUL, skill or AGENTS.md) that a machine check now enforces, or that nothing has hit for 60 days. Propose removing it, with the evidence; remove it only after the owner agrees. Rules that only grow make every session slower."
+    }
+  ]
+}

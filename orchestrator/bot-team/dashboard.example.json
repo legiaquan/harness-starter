@@ -1,0 +1,31 @@
+{
+  "about": "The data behind a bot team dashboard: the lead bot's dashboard automation writes this file, a page renders it. The harness of each repo only supplies data (scripts/harness-health.sh, guard hits.jsonl); the team-level report is built here.",
+  "updated_at": "2026-01-05T08:00:00Z",
+  "team": {
+    "audit_score": 100,
+    "bots": [
+      { "name": "<LEAD_BOT>", "role": "lead", "open_items": 3, "model": "<model>" },
+      { "name": "<APP_BOT>", "role": "app", "open_items": 2, "model": "<model>" },
+      { "name": "<BACKEND_BOT>", "role": "backend", "open_items": 1, "model": "<model>" },
+      { "name": "<REVIEW_BOT>", "role": "review", "open_items": 0, "model": "<model>" }
+    ]
+  },
+  "metrics_7d": {
+    "prs_merged": 12,
+    "ci_green_first_push": 0.75,
+    "extra_commits_per_pr": 1.4,
+    "cost_per_pr_usd": 2.1,
+    "guard_hits": { "force-push-main": 1, "gh-api-delete": 0 }
+  },
+  "repos": [
+    {
+      "repo": "<owner/repo>",
+      "harness_score": 14,
+      "harness_max": 16,
+      "main_protected": true,
+      "review_check_required": true,
+      "open_prs": 2,
+      "parts_missing": ["evals"]
+    }
+  ]
+}

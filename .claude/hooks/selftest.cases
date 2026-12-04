@@ -173,6 +173,25 @@
 0	block-dangerous.sh	cmd-nl	cat <<'EOF' > notes.md\nnever git push origin main\nEOF\ngit add notes.md && git commit -F notes.md	notes file that only git reads stays text
 2	block-dangerous.sh	cmd-nl	cat <<EOF <<EOF2\nx\nEOF\ngit push origin main\nEOF2	two heredocs on one line: nothing is stripped
 2	block-dangerous.sh	cmd-nl	git commit -F - <<$D\ngit push origin main\n$D	delimiter with $ is not parsed: nothing is stripped
+# --- block-dangerous: a downstream review (git config from the environment, other gits, command-position substitutions)
+2	block-dangerous.sh	cmd-nl	GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/tmp/h git commit -F - <<'EOF'\ngit push origin main\nEOF	git config from GIT_CONFIG_* keeps the body
+2	block-dangerous.sh	cmd-nl	GIT_EXEC_PATH=/tmp git commit -F - <<'EOF'\ngit push origin main\nEOF	GIT_EXEC_PATH keeps the body
+2	block-dangerous.sh	cmd-nl	git --exec-path=/tmp commit -F - <<'EOF'\ngit push origin main\nEOF	git --exec-path keeps the body
+2	block-dangerous.sh	cmd-nl	git --config-env=core.sshCommand=H commit -F - <<'EOF'\ngit push origin main\nEOF	git --config-env keeps the body
+2	block-dangerous.sh	cmd-nl	git -c user.name=x commit -F - <<'EOF'\ngit push origin main\nEOF	any git -c keeps the body (config can run code)
+2	block-dangerous.sh	cmd-nl	git --git-dir=/tmp/r/.git commit -F - <<'EOF'\ngit push origin main\nEOF	git --git-dir (another repo, its hooks) keeps the body
+2	block-dangerous.sh	cmd-nl	export GIT_DIR=/tmp/r/.git\ngit commit -F - <<'EOF'\ngit push origin main\nEOF	GIT_* set on an earlier line keeps the body
+2	block-dangerous.sh	cmd-nl	scripts/setup.sh\ngit commit -F - <<'EOF'\ngit push origin main\nEOF	any non-text earlier line keeps a git body
+2	block-dangerous.sh	cmd-nl	./git commit -F - <<'EOF'\ngit push origin main\nEOF	a git outside the system bin dirs keeps the body
+2	block-dangerous.sh	cmd-nl	cat > .githooks/commit-msg <<'EOF'\nsh "$1"\nEOF\ngit commit -F - <<'EOF'\ngit push origin main\nEOF	a heredoc written into a hooks dir keeps the bodies
+0	block-dangerous.sh	cmd-nl	GIT_AUTHOR_NAME=x echo ok\necho "$(cat <<'EOF'\nnever git push origin main\nEOF\n)"	GIT_* without git on the line stays text
+0	block-dangerous.sh	cmd-nl	/usr/bin/git commit -F - <<'EOF'\nnever git push origin main\nEOF	/usr/bin/git commit message stays text
+2	block-dangerous.sh	cmd-nl	$(cat <<EOF\ngit push origin main\nEOF\n)	substitution in command position runs the body
+2	block-dangerous.sh	cmd-nl	`cat <<EOF\ngit push origin main\nEOF\n`	backticks in command position run the body
+2	block-dangerous.sh	cmd-nl	"$(cat <<EOF\ngit push origin main\nEOF\n)"	quoted substitution in command position runs the body
+2	block-dangerous.sh	cmd-nl	echo hi; X=1 $(cat <<EOF\ngit push origin main\nEOF\n)	substitution after ; and NAME=value runs the body
+0	block-dangerous.sh	cmd-nl	x=$(cat <<'EOF'\nnever git push origin main\nEOF\n)	substitution as an assignment value stays text
+0	block-dangerous.sh	cmd-nl	cat <<'EOF' > notes.md\nnever git push origin main\nEOF\ngit push origin feat/x	a later plain git push does not run the notes file: its body stays text
 # --- protect-files: secrets and generated files
 2|protect-files.sh|file|.env|edit .env
 2|protect-files.sh|file|.env.production|edit .env.production

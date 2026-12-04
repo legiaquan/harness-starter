@@ -575,6 +575,186 @@
 				"en": "Fixture for a gh-comment-guard selftest case (a body, review or GraphQL query read from a file).",
 				"vi": "Dữ liệu giả cho một ca selftest của gh-comment-guard (body, review hoặc truy vấn GraphQL đọc từ file)."
 			}
+		},
+		{
+			"path": "orchestrator/bot-team/README.md",
+			"part": 8,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "A team of long-lived bots (lead, app, backend, review) above the repo harness: the 7-part standard the bot-setup skill audits.",
+				"vi": "Đội bot lâu dài (lead, app, backend, review) phía trên harness của repo: chuẩn 7 phần mà skill bot-setup chấm."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/souls/lead.md",
+			"part": 8,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The lead bot's SOUL: plans and routes work, writes no code, decides technical questions, never merges.",
+				"vi": "SOUL của bot lead: lập kế hoạch và giao việc, không viết code, tự quyết câu hỏi kỹ thuật, không merge."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/souls/app.md",
+			"part": 8,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The app bot's SOUL: UI work through workers (worker-spec), waits for the API contract, never merges.",
+				"vi": "SOUL của bot app: làm UI qua worker (worker-spec), chờ hợp đồng API, không merge."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/souls/backend.md",
+			"part": 8,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The backend bot's SOUL: API, database, infrastructure and deploys (deploy skill), never merges.",
+				"vi": "SOUL của bot backend: API, cơ sở dữ liệu, hạ tầng và deploy (skill deploy), không merge."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/souls/review.md",
+			"part": 8,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The review bot's SOUL: reviews every PR in scope, sets the required review status, the only bot that merges.",
+				"vi": "SOUL của bot review: review mọi PR trong phạm vi, đặt status review bắt buộc, bot duy nhất được merge."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/skills/worker-spec/SKILL.md",
+			"part": 7,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Every hand-off to a coding worker: an explicit model, checked when the worker starts, the harness gate, screenshots, prefix, trailer, report format.",
+				"vi": "Mỗi lần giao worker viết code: model rõ ràng, kiểm lúc worker bắt đầu, cổng harness, ảnh chụp, prefix, trailer, định dạng báo cáo."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/skills/pr-review/SKILL.md",
+			"part": 7,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The review bot's procedure: shared checklist, real runs on the head SHA, verdict, status check on that SHA, merge rules.",
+				"vi": "Quy trình của bot review: checklist chung, chạy thật trên head SHA, kết luận, status check trên SHA đó, luật merge."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/skills/deploy/SKILL.md",
+			"part": 7,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Deploy and roll back: production only after main is green, migrations first with a backup, secrets only in the platform's store.",
+				"vi": "Deploy và rollback: production chỉ sau khi main xanh, migration trước và có backup, secret chỉ trong kho của nền tảng."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/skills/worktree-cleanup/SKILL.md",
+			"part": 7,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Remove finished worker worktrees and fast-forward each main checkout; run by the PR-merged automation.",
+				"vi": "Xoá worktree worker đã xong và fast-forward thư mục main; automation khi PR merge chạy nó."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/skills/worktree-cleanup/cleanup.py",
+			"part": 7,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Used by worktree-cleanup: removes a worktree only when its PR is merged or closed, it is clean and nothing is unpushed.",
+				"vi": "worktree-cleanup dùng file này: chỉ xoá worktree khi PR đã merge hoặc đóng, sạch và không còn commit chưa đẩy."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/guards/global-guard.sh",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "One guard for every bot and worker (Bash + infrastructure MCP): blocks what cannot be undone, fails closed, logs hits without command text.",
+				"vi": "Một guard cho mọi bot và worker (Bash + MCP hạ tầng): chặn việc không quay lại được, fail closed, ghi lượt chặn không kèm nội dung lệnh."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/guards/mcp-check.pl",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Used by global-guard.sh: finds destructive calls in an infrastructure MCP input (DELETE on services, SQL DROP/TRUNCATE).",
+				"vi": "global-guard.sh dùng file này: tìm lệnh phá huỷ trong input MCP hạ tầng (DELETE dịch vụ, SQL DROP/TRUNCATE)."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/guards/bash-check.pl",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "Used by global-guard.sh: the Bash rules (repo delete, gh api DELETE and protection writes, force push or deleting main, wrangler deletes, destructive SQL, rm -rf on / or home), after quoting, variables and message flags are resolved.",
+				"vi": "global-guard.sh dùng file này: các luật Bash (xoá repo, gh api DELETE và ghi protection, force push hay xoá main, wrangler delete, SQL phá dữ liệu, rm -rf trên / hay home), sau khi đã gỡ dấu nháy, biến và cờ tin nhắn."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/guards/guard.conf.example",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The team's private settings for the guard (review bot home, coordinator CLI, log dir): copy to guard.conf; the guard blocks everything while a placeholder is left.",
+				"vi": "Cấu hình riêng của đội cho guard (thư mục bot review, CLI điều phối, nơi ghi log): chép thành guard.conf; guard chặn mọi lệnh khi còn placeholder."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/guards/selftest.sh",
+			"part": 6,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "190 block/allow cases for the shared guard; run it after every guard change.",
+				"vi": "190 ca chặn/cho qua của guard chung; chạy sau mỗi lần sửa guard."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/profile-settings.json",
+			"part": 3,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "What the team's Claude profile settings.json needs: the shared guard on Bash and infrastructure MCP, conflicting plugins and claude.ai connectors off.",
+				"vi": "settings.json của profile Claude của đội cần gì: guard chung cho Bash và MCP hạ tầng, tắt plugin xung đột và connector claude.ai."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/automations.json",
+			"part": 15,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The 6 team automations: auto-review, CI failure report, worktree cleanup, dashboard, weekly report, monthly rule pruning.",
+				"vi": "6 automation của đội: tự review, báo CI lỗi, dọn worktree, dashboard, báo cáo tuần, tỉa luật hằng tháng."
+			}
+		},
+		{
+			"path": "orchestrator/bot-team/dashboard.example.json",
+			"part": 14,
+			"level": "advanced",
+			"profile": "orchestrator",
+			"when": {
+				"en": "The data behind the team dashboard: audit score, weekly metrics, harness per repo.",
+				"vi": "Dữ liệu của dashboard đội: điểm audit, chỉ số tuần, harness theo repo."
+			}
 		}
 	],
 	"conditions": {

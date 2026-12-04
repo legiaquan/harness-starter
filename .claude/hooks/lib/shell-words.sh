@@ -73,18 +73,22 @@ brace_expand() {
 # strip_heredoc_bodies: print the command without the bodies of its heredocs, so the text of a commit message or PR body
 # (`git commit -F - <<'EOF'` ... "never git push origin main") is not read as a command. It fails closed: when in
 # doubt a body is kept, and a kept body is checked like any other command.
-#   - `<<` counts only outside quotes and comments (echo "<<EOF" and `true # <<EOF` start no heredoc), found with the
+#   - `<<` counts only outside quotes and comments (inside "$( ... )" it is code again) (echo "<<EOF" and `true # <<EOF` start no heredoc), found with the
 #     same quote rules as shell_words, quotes spanning lines included; `<<<` is a here-string, not a heredoc.
 #   - The delimiter is the whole shell word after `<<` / `<<-`, quotes and backslashes removed (<<E"O"F and <<EO\F end
 #     at EOF); any quoting makes it a quoted delimiter. A line the scan can't read (no delimiter word, two heredocs on one
 #     line, an unclosed quote at the end of the command) turns stripping off for the rest of the command.
 #   - A body is stripped only when every command on the heredoc's line is a text consumer: cat, tee, echo, printf,
-#     true, wc, head, tail, grep, sort, uniq, jq (HEREDOC_TEXT_CMDS), `git commit` / `git tag` (never with -c alias.* or
-#     a `!` on the line: an alias can run a shell), and `gh pr|issue|api|release`. A shell or interpreter anywhere on the
+#     true, wc, head, tail, grep, sort, uniq, jq (HEREDOC_TEXT_CMDS), `git commit` / `git tag` (never with -c,
+#     --exec-path, --config-env, --git-dir, a GIT_*= assignment or a `!` on the line, nor after a non-text line or a
+#     write into a hooks dir: config and other gits can run code), and `gh pr|issue|api|release`. A command given by a
+#     path outside the system bin dirs (./git, /tmp/x/cat) is not a text consumer. A shell or interpreter anywhere on the
 #     line keeps it (`cat <<EOF | bash`, `bash -c "$(cat <<EOF`, `python3 - <<EOF`), so does a line that continues
-#     (ends in | && || \) and a heredoc inside $( or ` whose closing line is not all text consumers either.
-#   - A body written to a file (> f, tee f) comes back as soon as any later line is not text-only (bash x*.sh,
-#     bash 'x'.sh, a loop, ./x.sh, source x.sh); a target with $ or ` keeps it from the start.
+#     (ends in | && || \), a heredoc inside $( or ` whose closing line is not all text consumers either, and a
+#     $( or ` in command position (`$(cat <<EOF`, `x; \`cat <<EOF\``): its output runs as a command.
+#   - A body written to a file (> f, tee f) comes back as soon as a later line could run it: anything but text
+#     consumers, gh and plain git commands (bash x*.sh, bash 'x'.sh, a loop, ./x.sh, source x.sh); a target with $ or `
+#     or in a hooks dir keeps it from the start.
 #   - An unquoted delimiter also keeps body lines with $( or a backtick (the shell runs those).
 # Selftest cases: "heredoc" in .claude/hooks/selftest.cases.
 strip_heredoc_bodies() {
@@ -93,37 +97,66 @@ strip_heredoc_bodies() {
     # text consumer.
     function textonly(s,   n, i, p, w, nw, k, sub1) {
       if (s ~ /!/ && s ~ /(^|[^A-Za-z0-9_-])git([ \t]|$)/) return 0
+      # git config from the environment (GIT_CONFIG_*, GIT_EXEC_PATH, GIT_DIR, ...) can run code like -c does; so can
+      # anything an earlier line of the command did (gitdirty).
+      if ((gitdirty || s ~ /(^|[^A-Za-z0-9_])GIT_[A-Za-z0-9_]*=/) && s ~ /(^|[^A-Za-z0-9_-])git([ \t]|$)/) return 0
       gsub(/\$\(/, "(", s); gsub(/\|\||&&/, ";", s)
       n = split(s, p, /[;&|(`)]/)
       for (i = 1; i <= n; i++) {
         sub(/^[ \t"\047]+/, "", p[i])
         while (p[i] ~ /^[A-Za-z_][A-Za-z0-9_]*=[^ \t]*[ \t]+/) sub(/^[A-Za-z_][A-Za-z0-9_]*=[^ \t]*[ \t]+/, "", p[i])
         if (p[i] ~ /^[A-Za-z_][A-Za-z0-9_]*=/) continue
-        nw = split(p[i], w, /[ \t]+/); sub(/.*\//, "", w[1]); gsub(/["\047\\]/, "", w[1])
+        nw = split(p[i], w, /[ \t]+/)
+        if (w[1] ~ /\// && w[1] !~ /^(\/usr|\/opt\/homebrew)?(\/local)?\/s?bin\/[^\/]+$/) return 0  # ./git, /tmp/x/cat: not the real tool
+        sub(/.*\//, "", w[1]); gsub(/["\047\\]/, "", w[1])
         if (w[1] == "" || w[1] ~ /^[0-9<>]/ || index(tc, " " w[1] " ")) continue
         if (w[1] == "git") {
           sub1 = ""
           for (k = 2; k <= nw; k++) {
-            if (w[k] == "-c") { k++; if (w[k] ~ /^["\047]?alias\./) return 0; continue }
-            if (w[k] ~ /^-c/ && w[k] ~ /alias\./) return 0
-            if (w[k] == "-C" || w[k] == "--git-dir" || w[k] == "--work-tree" || w[k] == "--namespace") { k++; continue }
+            if (w[k] ~ /^-c/) return 0  # -c alias.x=!sh, -c filter.x.clean=sh, core.* hooks: any config can run code
+            if (w[k] ~ /^--(exec-path|config-env|git-dir|work-tree)/) return 0  # another git, config or repo (its hooks)
+            if (w[k] == "-C" || w[k] == "--namespace") { k++; continue }
             if (w[k] ~ /^-/) continue
             sub1 = w[k]; break
           }
           gsub(/["\047\\]/, "", sub1)
           if (sub1 == "commit" || sub1 == "tag") continue
+          # lax: deciding whether a later line can run a file a body was written to; these git commands run only the hooks
+          # of the repo (a body written into a hooks dir is never stripped).
+          if (lax && sub1 ~ /^(push|pull|fetch|status|log|diff|show|add|branch|switch|checkout|restore|rev-parse|remote|ls-files|stash|reset|merge|rebase)$/) continue
           return 0
         }
         if (w[1] == "gh") {
           sub1 = ""
           for (k = 2; k <= nw; k++) { if (w[k] ~ /^-/) { if (w[k] == "-R" || w[k] == "--repo") k++; continue } sub1 = w[k]; break }
           gsub(/["\047\\]/, "", sub1)
-          if (sub1 == "pr" || sub1 == "issue" || sub1 == "api" || sub1 == "release") continue
+          if (lax || sub1 == "pr" || sub1 == "issue" || sub1 == "api" || sub1 == "release") continue
           return 0
         }
         return 0
       }
       return 1
+    }
+    # cmdpos(pre): the $( or ` that opens the substitution of the heredoc (innermost unclosed one in pre) stands where the
+    # shell expects a command (start of a segment, after NAME=value words), so its output runs: $(cat <<EOF ...),
+    # x; `cat <<EOF`, "$(cat <<EOF". x=$(cat <<EOF and echo "$(cat <<EOF are arguments.
+    function cmdpos(pre,   n, i, c, sp2, stk, tk, o, b, t) {
+      n = length(pre); sp2 = 0; tk = 0
+      for (i = 1; i <= n; i++) {
+        c = substr(pre, i, 1)
+        if (c == "(") stk[++sp2] = (i > 1 && substr(pre, i - 1, 1) == "$") ? i - 1 : i
+        else if (c == ")" && sp2 > 0) sp2--
+        else if (c == "`") tk = tk ? 0 : i
+      }
+      o = (sp2 > 0) ? stk[sp2] : 0; if (tk > o) o = tk
+      if (!o) return 0
+      b = substr(pre, 1, o - 1); sub(/"$/, "", b)
+      while (1) {
+        t = b; sub(/[ \t]+$/, "", t)
+        if (t != b && match(t, /[A-Za-z_][A-Za-z0-9_]*=[^ \t;&|()`]*$/) && (RSTART == 1 || substr(t, RSTART - 1, 1) ~ /[ \t;&|(`{]/)) { b = substr(t, 1, RSTART - 1); continue }
+        b = t; break
+      }
+      return (b == "" || b ~ /[;&|(`{!]$/ || b ~ /(^|[ \t])(then|do|else|time|exec)$/)
     }
     function continues(s) { sub(/[ \t]+$/, "", s); return s ~ /(\||&&|\\)$/ }
     function flush() { if (buf != "") printf "%s", buf; buf = "" }
@@ -150,12 +183,18 @@ strip_heredoc_bodies() {
         c = substr(s, i, 1); d = substr(s, i + 1, 1)
         if (qs == "\047") { if (c == "\047") qs = ""; continue }
         if (qs == "A") { if (c == "\\") { i++; continue } if (c == "\047") qs = ""; continue }
-        if (qs == "\"") { if (c == "\\") { i++; continue } if (c == "\"") qs = ""; continue }
+        if (qs == "\"") {
+          if (c == "\\") { i++; continue }
+          if (c == "$" && d == "(") { sp++; st[sp] = qs; pd[sp] = 0; qs = ""; i++; inword = 0; continue }  # "$( ... )" is code
+          if (c == "\"") qs = ""; continue
+        }
         if (c == "\\") { i++; inword = 1; continue }
         if (c == "$" && d == "\047") { qs = "A"; i++; inword = 1; continue }
         if (c == "\047" || c == "\"") { qs = c; inword = 1; continue }
         if (c == "#" && !inword) return
-        if (c == " " || c == "\t" || c == ";" || c == "&" || c == "|" || c == "(" || c == ")" || c == "`") { inword = 0; continue }
+        if (c == "(") { pd[sp]++; inword = 0; continue }
+        if (c == ")") { if (pd[sp] > 0) pd[sp]--; else if (sp > 0) { qs = st[sp]; sp-- } inword = 0; continue }
+        if (c == " " || c == "\t" || c == ";" || c == "&" || c == "|" || c == "`") { inword = 0; continue }
         if (c == "<" && d == "<") {
           if (substr(s, i + 2, 1) == "<") { i += 2; inword = 0; continue }  # <<< here-string
           if (i > 1 && substr(s, i - 1, 1) == "<") { bad = 1; return }
@@ -183,7 +222,7 @@ strip_heredoc_bodies() {
       }
     }
     nostrip { print; next }
-    !inhd && nsaved && !pend && !textonly($0) { restore() }
+    !inhd && nsaved && !pend { lax = 1; if (!textonly($0)) restore(); lax = 0 }
     pend {
       pend = 0
       if (!textonly($0) || continues($0)) flush(); else drop()
@@ -208,11 +247,14 @@ strip_heredoc_bodies() {
         pre = substr($0, 1, hpos - 1)
         opens = gsub(/\(/, "(", pre) - gsub(/\)/, ")", pre); ticks = gsub(/`/, "`", pre)
         insub = (opens > 0 || ticks % 2 == 1)
-        keep = (!textonly($0) || continues($0))
-        tgt = target($0); gsub(/["\047]/, "", tgt); sub(/.*\//, "", tgt)
+        keep = (!textonly($0) || continues($0) || (insub && cmdpos(pre)))
+        tgt = target($0); gsub(/["\047]/, "", tgt)
+        if (tgt ~ /(^|\/)\.?(git)?hooks\//) { keep = 1; gitdirty = 1 }  # a hook file runs on the next git commit
+        sub(/.*\//, "", tgt)
         if (tgt ~ /[$`]/) keep = 1
         inhd = 1; buf = ""
       }
+      if (!textonly($0)) gitdirty = 1
     }
-    END { if (inhd || pend) flush(); if (qs != "") unstrip() }'
+    END { if (inhd || pend) flush(); if (qs != "" || sp > 0) unstrip() }'
 }

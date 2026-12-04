@@ -1,0 +1,14 @@
+# guard.conf: the team's settings for global-guard.sh. Copy to guards/guard.conf and replace every <...>; the guard
+# refuses to run (blocks everything) while a placeholder is left. KEY=VALUE, one per line; read, never sourced.
+# A value may start with ~/ or $HOME/. The environment wins over this file.
+#
+# Where the hit log goes (hits.jsonl: time, rule, action; never the command).
+BOT_GUARD_DIR=~/<bots dir>/<guard owner bot>/guards
+# The review bot's home: the only directory that may write branch protection, rulesets and collaborators.
+BOT_GUARD_REVIEW_DIR=~/<bots dir>/<review bot>
+# The coordinator CLI's command names: the values of their message flags (--body, --text, --comment ...) are text.
+BOT_GUARD_TEXT_CLIS=<coordinator cli>
+# Variables that hold that CLI's name ("${VAR:-name}", "$VAR").
+BOT_GUARD_CLI_VARS=<variable holding the coordinator cli>
+# Optional: MCP paths that may be deleted, regexes separated by spaces (default: a build's environment variables).
+# BOT_GUARD_MCP_DELETE_ALLOW=/builds/triggers/[^/]+/environment_variables/[^/]+$
